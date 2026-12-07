@@ -1,6 +1,7 @@
 import {
     IAdminOrder,
     IAdminStats,
+    IRevenueStats,
     ITalent,
     ITalentDetail,
     IJobReport,
@@ -158,6 +159,8 @@ export const callUnlockJob = (id: string | number) => axios.put<IBackendRes<IJob
 export const callFetchPlans = () => axios.get<IBackendRes<IPlan[]>>('/api/v1/plans');
 export const callFetchMyPlan = () => axios.get<IBackendRes<IMyPlan>>('/api/v1/me/plan');
 export const callFetchAdminStats = () => axios.get<IBackendRes<IAdminStats>>('/api/v1/admin/stats');
+export const callFetchRevenue = (from: string, to: string) =>
+    axios.get<IBackendRes<IRevenueStats>>(`/api/v1/admin/stats/revenue?from=${from}&to=${to}`);
 export const callFetchOrders = (query: string) =>
     axios.get<IBackendRes<IModelPaginate<IAdminOrder>>>(`/api/v1/orders?${query}`);
 export const callFetchTalents = (query: string) =>

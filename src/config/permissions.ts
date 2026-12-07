@@ -23,6 +23,7 @@ export const ALL_PERMISSIONS = {
     },
     STATS: {
         GET: { method: 'GET', apiPath: '/api/v1/admin/stats', module: 'STATS' },
+        REVENUE: { method: 'GET', apiPath: '/api/v1/admin/stats/revenue', module: 'STATS' },
     },
     JOB_REPORTS: {
         GET_PAGINATE: { method: 'GET', apiPath: '/api/v1/job-reports', module: 'JOB_REPORTS' },

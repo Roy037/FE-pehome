@@ -118,6 +118,8 @@ export interface IUser {
 export interface IJob {
     id?: string;
     name: string;
+    /** only in the job list, for admins and the post's own employer */
+    applicants?: number;
     pinnedUntil?: string | null;
     skills: ISkill[];
     company?: { id: string; name: string } & Partial<Omit<ICompany, 'id' | 'name'>>;
@@ -330,6 +332,13 @@ export interface IAdminStats {
         byPlan: { plan: PlanCode | EmployerProductCode; label: string; orders: number; amount: number }[];
     };
     months: { month: string; signups: number; applications: number; revenue: number }[];
+}
+export interface IRevenueStats {
+    total: number;
+    paidOrders: number;
+    byPlan: IAdminStats['revenue']['byPlan'];
+    /** period is YYYY-MM-DD for ranges up to 31 days, otherwise YYYY-MM */
+    points: { period: string; revenue: number }[];
 }
 export interface ITalent {
     id: number;

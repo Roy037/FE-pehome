@@ -274,10 +274,10 @@ const ClientCompanyDetailPage = () => {
                 onClose={() => setShareOpen(false)}
                 kind="company"
                 id={company.id}
-                title={company.name ?? 'itjobs'}
+                title={company.name ?? 'jobhunters'}
                 company={company}
                 facts={company.address ? [company.address] : []}
-                message={`Xem hồ sơ công ty ${company.name ?? ''} và các vị trí đang tuyển trên itjobs:`}
+                message={`Xem hồ sơ công ty ${company.name ?? ''} và các vị trí đang tuyển trên jobhunters:`}
             />
         </div>
     );

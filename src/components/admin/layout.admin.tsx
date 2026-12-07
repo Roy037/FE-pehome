@@ -336,12 +336,12 @@ const LayoutAdmin = () => {
                         onCollapse={value => setCollapsed(value)}
                     >
                         <div style={{ height: 32, margin: 16, textAlign: 'center' }}>
-                            <Link to="/" aria-label="itjobs — Trang chủ">
+                            <Link to="/" aria-label="Trang chủ jobhunters">
                                 <img
-                                    src={collapsed ? '/favicon.svg' : '/logos/itjobs.svg'}
-                                    alt="itjobs"
-                                    width={collapsed ? 28 : 116}
-                                    height={38}
+                                    src={collapsed ? '/favicon.svg' : '/logos/jobhunters.svg'}
+                                    alt="jobhunters"
+                                    width={collapsed ? 28 : 140}
+                                    height={32}
                                 />
                             </Link>
                         </div>
@@ -360,8 +360,8 @@ const LayoutAdmin = () => {
                         open={drawerOpen}
                         onClose={() => setDrawerOpen(false)}
                         title={
-                            <Link to="/" aria-label="itjobs — Trang chủ">
-                                <img src="/logos/itjobs.svg" alt="itjobs" width={104} height={34} />
+                            <Link to="/" aria-label="Trang chủ jobhunters">
+                                <img src="/logos/jobhunters.svg" alt="jobhunters" width={138} height={32} />
                             </Link>
                         }
                         styles={{ body: { padding: 8 } }}

@@ -275,7 +275,7 @@ const ViewUpsertJob = () => {
                                     label="Tên vị trí / chức danh"
                                     name="name"
                                     rules={[{ required: true, message: 'Vui lòng không bỏ trống' }]}
-                                    placeholder="VD: Frontend Developer, Data Analyst…"
+                                    placeholder="VD: Nhân viên kinh doanh, Kế toán tổng hợp…"
                                 />
                             </Col>
                             <Col span={24} md={12} xl={6}>

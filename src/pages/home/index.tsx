@@ -4,8 +4,8 @@ import { Select } from 'antd';
 import CountUp from '@/components/share/count-up';
 import {
     Briefcase as PiBriefcase,
-    Code as PiCode,
-    Database as PiDatabase,
+    Calculator as PiCalculator,
+    Megaphone as PiMegaphone,
     Quotes as PiQuotes,
 } from '@phosphor-icons/react';
 import {
@@ -67,35 +67,6 @@ const fetchHeroJobs = (salaryField: 'salary' | 'salaryMax') => {
 
 const featuredArticles = [
     {
-        title: 'AI đang thay đổi cách lập trình viên chọn công nghệ',
-        summary: 'Từ ngôn ngữ đến công cụ: dữ liệu Octoverse cho thấy AI đang tác động tới lựa chọn của developer.',
-        category: 'AI & lập trình',
-        source: 'GitHub Blog',
-        period: '19/02/2026',
-        href: 'https://github.blog/ai-and-ml/generative-ai/how-ai-is-reshaping-developer-choice-and-octoverse-data-proves-it/',
-        image: 'https://github.blog/wp-content/uploads/2026/01/4ba0cd42388a255e04c78e5143548f22e577d68e0f15f68e6a3c76c18b927981-1920x1080-1.png?fit=1920%2C1080',
-    },
-    {
-        title: 'Lương và tuyển dụng IT Việt Nam 2025–2026',
-        summary:
-            'Tham khảo mức lương theo vị trí, kinh nghiệm và những thay đổi trong nhu cầu tuyển dụng tại Việt Nam.',
-        category: 'Thị trường Việt Nam',
-        source: 'ITviec',
-        period: '2025–2026',
-        href: 'https://itviec.com/bao-cao/luong-it-va-thi-truong-tuyen-dung-it-vietnam',
-        image: 'https://itviec.com/assets/salary_report/landing_page/2025-social-share-vi-b5c23138615e55565e9c2f0ef630be6f7bb2f4dbea3601e176238bdfc1e240a6.jpg',
-    },
-    {
-        title: 'Tuyển dụng IT 2026: doanh nghiệp đang thiếu kỹ năng nào?',
-        summary:
-            'Linux Foundation phân tích khoảng trống kỹ năng, mức độ sẵn sàng về bảo mật và nhu cầu đào tạo nhân sự IT.',
-        category: 'Tuyển dụng & kỹ năng',
-        source: 'Linux Foundation',
-        period: 'Báo cáo 2026',
-        href: 'https://www.linuxfoundation.org/research/open-source-jobs-report-2026',
-        image: 'https://www.linuxfoundation.org/hubfs/Research%20Reports/2026-Tech-Talent-Global-Report-WebAssets_featured_image.png',
-    },
-    {
         title: 'Kỹ năng nghề nghiệp nào được chú trọng trong năm 2026?',
         summary:
             'Job Skills Report 2026 tổng hợp xu hướng học tập và những kỹ năng đang định hình công việc trong thời đại AI.',
@@ -106,7 +77,7 @@ const featuredArticles = [
         image: 'https://blog.coursera.org/wp-content/uploads/2026/03/BC-5401-PR-Comms-JSR-2026_blog-header_1500x680-1.png',
     },
     {
-        title: 'AI, dữ liệu và phần mềm: triển vọng việc làm đến 2030',
+        title: 'Những nghề tăng trưởng nhanh nhất đến năm 2030',
         summary: 'Future of Jobs 2025 phân tích các nhóm nghề tăng trưởng và sự dịch chuyển của thị trường lao động.',
         category: 'Xu hướng nghề nghiệp',
         source: 'World Economic Forum',
@@ -122,26 +93,6 @@ const featuredArticles = [
         period: 'Báo cáo 2025',
         href: 'https://www.weforum.org/publications/the-future-of-jobs-report-2025/in-full/3-skills-outlook/',
         image: '/images/career-workspace.webp',
-    },
-    {
-        title: 'Dùng AI viết code: vì sao developer vẫn cần kiểm chứng?',
-        summary:
-            'Stack Overflow bàn về khoảng cách giữa sử dụng và tin tưởng AI, cùng vai trò của kỹ năng nền tảng và review code.',
-        category: 'AI trong công việc',
-        source: 'Stack Overflow',
-        period: '18/02/2026',
-        href: 'https://stackoverflow.blog/2026/02/18/closing-the-developer-ai-trust-gap/',
-        image: 'https://cdn.stackoverflow.co/images/jo7n4k8s/production/2b91cb6c6784765415373bfd00ceba147404ecb4-12000x6293.jpg?rect=7,0,11987,6293&w=1200&h=630&auto=format',
-    },
-    {
-        title: 'Lương, kinh nghiệm và cách làm việc của developer',
-        summary:
-            'Khảo sát Developer Survey 2025 cung cấp góc nhìn về thu nhập, hình thức làm việc và trải nghiệm nghề nghiệp.',
-        category: 'Đời sống developer',
-        source: 'Stack Overflow',
-        period: 'Khảo sát 2025',
-        href: 'https://survey.stackoverflow.co/2025/work',
-        image: 'https://survey.stackoverflow.co/2025/img/stackoverflow-dev-survey-og.png',
     },
 ];
 
@@ -194,9 +145,9 @@ const faqs = [
 const testimonials = [
     {
         tag: 'Dễ sử dụng & hiệu quả',
-        quote: 'itjobs giúp tôi lọc việc làm theo kỹ năng rất nhanh, nộp CV chỉ trong vài bước. Giao diện gọn gàng nên việc tìm việc nhẹ nhàng hơn hẳn.',
+        quote: 'jobhunters giúp tôi lọc việc làm theo kỹ năng rất nhanh, nộp CV chỉ trong vài bước. Giao diện gọn gàng nên việc tìm việc nhẹ nhàng hơn hẳn.',
         name: 'Nguyễn Hoàng Minh',
-        role: 'Frontend Engineer tại Netflix',
+        role: 'Ứng viên',
         photo: '/images/testimonial-minh.webp',
         zoom: '200%',
         focus: '48% 2%',
@@ -205,7 +156,7 @@ const testimonials = [
         tag: 'Đơn giản & mạnh mẽ',
         quote: 'Lưu việc làm yêu thích và đọc đánh giá công ty trước khi ứng tuyển giúp tôi tự tin hơn khi chọn nơi gửi hồ sơ.',
         name: 'Nguyễn Thái Gia Lu',
-        role: 'Backend Engineer tại Microsoft',
+        role: 'Ứng viên',
         photo: '/images/testimonial-hu.webp',
         zoom: '170%',
         focus: '52% 11%',
@@ -607,7 +558,7 @@ const HomePage = () => {
                 <div className={`${ui.sectionHead} reveal`}>
                     <span className={ui.eyebrow}>Việc làm mới</span>
                     <h2 id="featured-title">Việc làm nổi bật mới nhất</h2>
-                    <p>Những vị trí vừa được nhà tuyển dụng đăng tải trên itjobs.</p>
+                    <p>Những vị trí vừa được nhà tuyển dụng đăng tải trên jobhunters.</p>
                 </div>
                 {jobs.loading ? (
                     <div className={s.skeletonRow} aria-busy="true" aria-label="Đang tải việc làm" />
@@ -705,20 +656,20 @@ const HomePage = () => {
                         <div className={s.mock} aria-hidden="true">
                             <div className={s.mockJob}>
                                 <span className={s.mockLogo}>
-                                    <PiCode weight="bold" />
+                                    <PiMegaphone weight="bold" />
                                 </span>
                                 <div>
-                                    <strong>Frontend Developer</strong>
+                                    <strong>Chuyên viên Marketing</strong>
                                     <small>Toàn thời gian · Linh hoạt</small>
                                 </div>
                                 <i className={s.mockBookmark} />
                             </div>
                             <div className={`${s.mockJob} ${s.mockJobBack}`}>
                                 <span className={s.mockLogo}>
-                                    <PiDatabase weight="bold" />
+                                    <PiCalculator weight="bold" />
                                 </span>
                                 <div>
-                                    <strong>Data Engineer</strong>
+                                    <strong>Kế toán tổng hợp</strong>
                                     <small>Toàn thời gian · Tại văn phòng</small>
                                 </div>
                                 <i className={s.mockBookmark} />
@@ -801,8 +752,8 @@ const HomePage = () => {
                     <span className={ui.eyebrow}>Quy trình</span>
                     <h2 id="path-title">Hành trình đến công việc mơ ước</h2>
                     <p>
-                        Quy trình đơn giản giúp bạn đi từ tạo hồ sơ đến ngày đầu tiên đi làm — itjobs đồng hành ở từng
-                        bước.
+                        Quy trình đơn giản giúp bạn đi từ tạo hồ sơ đến ngày đầu tiên đi làm, jobhunters đồng hành ở
+                        từng bước.
                     </p>
                 </div>
                 <div ref={pathRef} className={`${s.path} ${pathVisible ? s.pathStarted : ''}`}>
@@ -918,7 +869,7 @@ const HomePage = () => {
                     <div className={`${ui.sectionHead} reveal`}>
                         <span className={ui.eyebrow}>Cẩm nang</span>
                         <h2 id="guide-title">Cẩm nang nghề nghiệp</h2>
-                        <p>Những lời khuyên thiết thực từ đội ngũ itjobs cho từng chặng tìm việc.</p>
+                        <p>Những lời khuyên thiết thực từ đội ngũ jobhunters cho từng chặng tìm việc.</p>
                     </div>
                     <div className={`${s.guideGrid} reveal`}>
                         <div
@@ -970,7 +921,7 @@ const HomePage = () => {
                             <footer>
                                 <img src="/favicon.svg" alt="" width="40" height="40" />
                                 <div>
-                                    <strong>Đội ngũ itjobs</strong>
+                                    <strong>Đội ngũ jobhunters</strong>
                                     <span>Cẩm nang nghề nghiệp</span>
                                 </div>
                             </footer>
@@ -983,7 +934,7 @@ const HomePage = () => {
                 <div className={`${s.faqIntro} reveal`}>
                     <span className={ui.eyebrow}>Hỏi đáp</span>
                     <h2 id="faq-title">Câu hỏi thường gặp</h2>
-                    <p>Những thắc mắc phổ biến khi tìm việc và ứng tuyển trên itjobs.</p>
+                    <p>Những thắc mắc phổ biến khi tìm việc và ứng tuyển trên jobhunters.</p>
                     <div className={s.faqBlob} aria-hidden="true">
                         <AssetImage asset={ASSETS.blob} />
                     </div>
@@ -1035,14 +986,14 @@ const HomePage = () => {
                 aria-labelledby="articles-title"
             >
                 <Carousel
-                    label="Bài viết nổi bật về thị trường IT"
+                    label="Bài viết nổi bật về thị trường việc làm"
                     className={`${s.articleCarousel} reveal`}
                     intro={
                         <div className={s.articlesIntro}>
-                            <span className={ui.eyebrow}>Góc nhìn IT</span>
-                            <h2 id="articles-title">Bài viết đáng đọc cho sự nghiệp IT</h2>
+                            <span className={ui.eyebrow}>Góc nhìn nghề nghiệp</span>
+                            <h2 id="articles-title">Bài viết đáng đọc cho sự nghiệp của bạn</h2>
                             <p>
-                                {featuredArticles.length} bài tuyển chọn về thị trường việc làm, công nghệ và phát triển
+                                {featuredArticles.length} bài tuyển chọn về thị trường việc làm, kỹ năng và phát triển
                                 sự nghiệp.
                             </p>
                         </div>

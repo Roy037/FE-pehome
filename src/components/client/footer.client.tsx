@@ -71,7 +71,7 @@ const Footer = () => {
                 <div className={`${styles.container} ${styles.footerGrid}`}>
                     <div className={styles.footerBrand}>
                         <Brand />
-                        <p>Tìm việc dễ dàng hơn cùng itjobs — nơi ứng viên và nhà tuyển dụng tìm thấy nhau.</p>
+                        <p>Tìm việc dễ dàng hơn cùng jobhunters, nơi ứng viên và nhà tuyển dụng tìm thấy nhau.</p>
                     </div>
                     <nav aria-labelledby="footer-links">
                         <h3 id="footer-links">Liên kết nhanh</h3>
@@ -141,7 +141,7 @@ const Footer = () => {
                     </nav>
                 </div>
                 <div className={`${styles.container} ${styles.footerBottom}`}>
-                    <span>© {new Date().getFullYear()} itjobs. Bảo lưu mọi quyền.</span>
+                    <span>© {new Date().getFullYear()} jobhunters. Bảo lưu mọi quyền.</span>
                     <span>Cùng bạn trên từng bước của hành trình sự nghiệp.</span>
                 </div>
             </footer>

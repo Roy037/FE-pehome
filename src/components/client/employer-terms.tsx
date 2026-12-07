@@ -7,7 +7,7 @@ const SECTIONS: { title: string; items: string[] }[] = [
     {
         title: '1. Phạm vi',
         items: [
-            'Điều khoản này áp dụng cho mọi tài khoản nhà tuyển dụng trên itjobs, gồm người đại diện đăng ký và những người được công ty cho phép dùng tài khoản.',
+            'Điều khoản này áp dụng cho mọi tài khoản nhà tuyển dụng trên jobhunters, gồm người đại diện đăng ký và những người được công ty cho phép dùng tài khoản.',
             'Khi bấm "Tôi đồng ý" hoặc tiếp tục sử dụng tài khoản, bạn xác nhận mình có quyền hành động thay mặt công ty và chấp nhận toàn bộ điều khoản dưới đây.',
         ],
     },
@@ -15,8 +15,8 @@ const SECTIONS: { title: string; items: string[] }[] = [
         title: '2. Tài khoản và xác minh nhà tuyển dụng',
         items: [
             'Thông tin công ty và người liên hệ phải chính xác, đầy đủ và được cập nhật khi có thay đổi (tên công ty, mã số thuế, địa chỉ, số điện thoại, website).',
-            'itjobs có thể yêu cầu bổ sung giấy tờ chứng minh tư cách pháp lý của công ty. Tài khoản chỉ được đăng tin sau khi công ty được duyệt.',
-            'itjobs có quyền từ chối, tạm ngừng hoặc khóa tài khoản và tin tuyển dụng khi thông tin không xác minh được hoặc có dấu hiệu giả mạo.',
+            'jobhunters có thể yêu cầu bổ sung giấy tờ chứng minh tư cách pháp lý của công ty. Tài khoản chỉ được đăng tin sau khi công ty được duyệt.',
+            'jobhunters có quyền từ chối, tạm ngừng hoặc khóa tài khoản và tin tuyển dụng khi thông tin không xác minh được hoặc có dấu hiệu giả mạo.',
             'Bạn chịu trách nhiệm giữ bí mật mật khẩu và mọi hoạt động diễn ra dưới tài khoản của mình.',
         ],
     },
@@ -47,21 +47,21 @@ const SECTIONS: { title: string; items: string[] }[] = [
     {
         title: '6. Kiểm duyệt và xử lý vi phạm',
         items: [
-            'Người dùng có thể báo cáo tin tuyển dụng. itjobs có quyền gỡ, khóa tin hoặc tài khoản vi phạm và sẽ thông báo lý do cho nhà tuyển dụng.',
+            'Người dùng có thể báo cáo tin tuyển dụng. jobhunters có quyền gỡ, khóa tin hoặc tài khoản vi phạm và sẽ thông báo lý do cho nhà tuyển dụng.',
             'Nhà tuyển dụng có thể giải trình và chỉnh sửa để được xem xét lại.',
         ],
     },
     {
         title: '7. Giới hạn trách nhiệm',
         items: [
-            'itjobs là nền tảng kết nối, không tham gia vào quan hệ lao động giữa nhà tuyển dụng và ứng viên, và không đảm bảo kết quả tuyển dụng.',
-            'itjobs không chịu trách nhiệm với thiệt hại phát sinh từ thông tin do nhà tuyển dụng hoặc ứng viên cung cấp, hoặc từ sự cố ngoài tầm kiểm soát hợp lý.',
+            'jobhunters là nền tảng kết nối, không tham gia vào quan hệ lao động giữa nhà tuyển dụng và ứng viên, và không đảm bảo kết quả tuyển dụng.',
+            'jobhunters không chịu trách nhiệm với thiệt hại phát sinh từ thông tin do nhà tuyển dụng hoặc ứng viên cung cấp, hoặc từ sự cố ngoài tầm kiểm soát hợp lý.',
         ],
     },
     {
         title: '8. Thay đổi điều khoản',
         items: [
-            'itjobs có thể cập nhật điều khoản này. Khi có thay đổi, nhà tuyển dụng sẽ được yêu cầu đồng ý lại ở lần đăng nhập kế tiếp trước khi tiếp tục dùng tài khoản.',
+            'jobhunters có thể cập nhật điều khoản này. Khi có thay đổi, nhà tuyển dụng sẽ được yêu cầu đồng ý lại ở lần đăng nhập kế tiếp trước khi tiếp tục dùng tài khoản.',
         ],
     },
     {

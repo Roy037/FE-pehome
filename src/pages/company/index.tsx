@@ -120,7 +120,7 @@ const ClientCompanyPage = () => {
                         text={
                             q
                                 ? 'Thử tìm bằng tên viết tắt hoặc một từ khóa khác.'
-                                : 'Hãy quay lại sau để khám phá nhà tuyển dụng trên itjobs.'
+                                : 'Hãy quay lại sau để khám phá nhà tuyển dụng trên jobhunters.'
                         }
                     />
                 ) : (

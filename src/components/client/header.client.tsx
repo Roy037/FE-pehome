@@ -357,7 +357,7 @@ const Header = () => {
             </header>
             <ChangePasswordModal open={passwordOpen} onClose={() => setPasswordOpen(false)} />
             <ChangeAvatarModal open={avatarOpen} onClose={() => setAvatarOpen(false)} />
-            <Drawer title="itjobs" open={mobileOpen} onClose={() => setMobileOpen(false)} width={300}>
+            <Drawer title="jobhunters" open={mobileOpen} onClose={() => setMobileOpen(false)} width={300}>
                 <nav className={styles.mobileNav} aria-label="Điều hướng trên điện thoại">
                     {navigation}
                     {isAuthenticated ? (

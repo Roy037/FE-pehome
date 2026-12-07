@@ -429,7 +429,7 @@ const ClientJobDetailPage = () => {
                 title={job.name}
                 company={job.company}
                 facts={[formatSalary(job.salary, job.salaryMax), getCityName(job.location)]}
-                message={`Cơ hội việc làm: ${job.name}${job.company?.name ? ` tại ${job.company.name}` : ''}.\nMức lương: ${formatSalary(job.salary, job.salaryMax)}. Địa điểm: ${getCityName(job.location)}.\nXem chi tiết và ứng tuyển trên itjobs:`}
+                message={`Cơ hội việc làm: ${job.name}${job.company?.name ? ` tại ${job.company.name}` : ''}.\nMức lương: ${formatSalary(job.salary, job.salaryMax)}. Địa điểm: ${getCityName(job.location)}.\nXem chi tiết và ứng tuyển trên jobhunters:`}
             />
             <ApplyModal
                 isModalOpen={applyOpen}

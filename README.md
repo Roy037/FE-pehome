@@ -1,6 +1,6 @@
-# itjobs - Frontend
+# jobhunters - Frontend
 
-Giao diện web của itjobs (React, TypeScript, Vite, Ant Design). Gọi API của backend `DATT`.
+Giao diện web của jobhunters (React, TypeScript, Vite, Ant Design). Gọi API của backend `DATT`.
 
 ## Yêu cầu
 

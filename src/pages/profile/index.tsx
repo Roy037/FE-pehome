@@ -506,7 +506,7 @@ const ProfilePage = () => {
                     >
                         {profile.skills.length === 0 ? (
                             <p className={p.placeholder}>
-                                Chưa có kỹ năng. Thêm quản lý thời gian, giao tiếp tiếng Anh, công nghệ bạn dùng…
+                                Chưa có kỹ năng. Thêm quản lý thời gian, giao tiếp tiếng Anh, công cụ bạn dùng…
                             </p>
                         ) : (
                             <ul className={p.skills}>

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { Skeleton } from 'antd';
 import {
@@ -24,6 +24,7 @@ import MapEmbed, { isMapEmbedUrl } from '@/components/client/map-embed';
 import SocialLinks from '@/components/client/company-social';
 import VerifiedBadge from '@/components/client/verified-badge';
 import { StatePanel } from '@/components/client/decor';
+import { useBannerParallax, useBatchReveal, useWordReveal } from '@/components/client/motion';
 import ShareModal from '@/components/client/modal/share.modal';
 import ui from '@/styles/client.module.scss';
 import d from '@/styles/detail.module.scss';
@@ -52,6 +53,10 @@ const ClientCompanyDetailPage = () => {
     );
     const company = request.data;
     const openJobs = jobs.data?.meta.total ?? 0;
+    const pageRef = useRef<HTMLDivElement>(null);
+    useWordReveal([company?.id]);
+    useBannerParallax(pageRef, [company?.id]);
+    useBatchReveal(pageRef, '[data-land]', [company?.id]);
 
     if (request.loading) {
         return (
@@ -91,8 +96,9 @@ const ClientCompanyDetailPage = () => {
     }
 
     return (
-        <div className={d.page}>
+        <div className={d.page} ref={pageRef}>
             <section
+                data-banner
                 className={d.banner}
                 style={{
                     backgroundImage: company.banner
@@ -112,7 +118,7 @@ const ClientCompanyDetailPage = () => {
                     <span className={d.statusChip}>
                         {openJobs ? `${openJobs} vị trí đang tuyển` : 'Hồ sơ nhà tuyển dụng'}
                     </span>
-                    <h1 id="company-title" className="enter">
+                    <h1 id="company-title" key={company.id} data-words>
                         {company.name}
                     </h1>
                 </div>
@@ -168,13 +174,13 @@ const ClientCompanyDetailPage = () => {
 
             <div className={`${ui.container} ${d.layout}`}>
                 <div className={d.mainColumn}>
-                    <section className={`${d.block} reveal`} aria-labelledby="about-title">
+                    <section className={d.block} data-land aria-labelledby="about-title">
                         <h2 id="about-title">Giới thiệu công ty</h2>
                         <div className={d.richText}>
                             <RichDescription html={company.description || ''} />
                         </div>
                     </section>
-                    <section className={`${d.block} reveal`} id="reviews" aria-labelledby="reviews-title">
+                    <section className={d.block} data-land id="reviews" aria-labelledby="reviews-title">
                         <h2 id="reviews-title">Đánh giá từ cộng đồng</h2>
                         <CompanyReviews
                             companyId={String(company.id)}
@@ -184,7 +190,7 @@ const ClientCompanyDetailPage = () => {
                     </section>
                 </div>
                 <aside className={d.sidebar}>
-                    <section className={`${d.card} reveal`} aria-labelledby="info-title">
+                    <section className={d.card} data-land aria-labelledby="info-title">
                         <h2 id="info-title">Thông tin công ty</h2>
                         <ul className={d.overview}>
                             <li>
@@ -247,13 +253,13 @@ const ClientCompanyDetailPage = () => {
                         </ul>
                     </section>
                     {isMapEmbedUrl(company.mapEmbedUrl) && (
-                        <section className={`${d.card} reveal`} aria-labelledby="map-title">
+                        <section className={d.card} data-land aria-labelledby="map-title">
                             <h2 id="map-title">Vị trí văn phòng</h2>
                             {company.address && <p className={d.cardNote}>{company.address}</p>}
                             <MapEmbed url={company.mapEmbedUrl} title={`Bản đồ văn phòng ${company.name ?? ''}`} />
                         </section>
                     )}
-                    <section className={`${d.card} reveal`} id="company-jobs" aria-labelledby="company-jobs-title">
+                    <section className={d.card} data-land id="company-jobs" aria-labelledby="company-jobs-title">
                         <h2 id="company-jobs-title">Việc làm đang tuyển</h2>
                         {jobs.loading ? (
                             <Skeleton active paragraph={{ rows: 3 }} title={false} />
@@ -274,10 +280,10 @@ const ClientCompanyDetailPage = () => {
                 onClose={() => setShareOpen(false)}
                 kind="company"
                 id={company.id}
-                title={company.name ?? 'itjobs'}
+                title={company.name ?? 'jobhunters'}
                 company={company}
                 facts={company.address ? [company.address] : []}
-                message={`Xem hồ sơ công ty ${company.name ?? ''} và các vị trí đang tuyển trên itjobs:`}
+                message={`Xem hồ sơ công ty ${company.name ?? ''} và các vị trí đang tuyển trên jobhunters:`}
             />
         </div>
     );

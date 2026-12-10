@@ -115,8 +115,8 @@ export const RotatingBadge = ({ text, to, label, className, glass, onClick }: Ba
 };
 
 export const Brand = ({ className }: { className?: string }) => (
-    <Link to="/" className={`${styles.brand} ${className ?? ''}`} aria-label="itjobs — Trang chủ">
-        <img src="/logos/itjobs.svg" alt="itjobs" width="148" height="49" />
+    <Link to="/" className={`${styles.brand} ${className ?? ''}`} aria-label="Trang chủ jobhunters">
+        <img src="/logos/jobhunters.svg" alt="jobhunters" width="180" height="41" />
     </Link>
 );
 

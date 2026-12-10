@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Button, Image, Popconfirm, Progress, Rate, Skeleton, Switch, Upload, message, notification } from 'antd';
+import { Button, Image, Popconfirm, Progress, Rate, Skeleton, Switch, Upload, message } from 'antd';
 import type { UploadProps } from 'antd';
 import {
     CameraOutlined,
@@ -15,7 +15,7 @@ import {
 } from '@ant-design/icons';
 import dayjs from 'dayjs';
 import { Navigate } from 'react-router-dom';
-import { callFetchMyProfile, callGetSubscriberSkills, callSaveMyProfile, callUploadSingleFile } from '@/config/api';
+import { callFetchMyProfile, callSaveMyProfile, callUploadSingleFile } from '@/config/api';
 import { EXPERIENCE_LIST, LEVEL_LIST, errorMessage, CV_ACCEPT, CV_HINT, isCvFile } from '@/config/utils';
 import { useAppDispatch, useAppSelector, useIsEmployer, useIsVip } from '@/redux/hooks';
 import { VipBadge, VipFrame } from '@/components/client/vip';
@@ -23,9 +23,27 @@ import { fetchAccount } from '@/redux/slice/accountSlide';
 import { IProfile, IProfileExperience, IProfileReference } from '@/types/backend';
 import { StatePanel } from '@/components/client/decor';
 import { useAuthModal } from '@/components/client/auth';
-import { useAccountModal } from '@/components/client/modal/manage.account';
+import { AccountTabs, NextInterview, RecentApplications } from '@/components/client/account.tabs';
+import {
+    Briefcase as PiBriefcase,
+    Buildings as PiBuildings,
+    CalendarBlank as PiCalendarBlank,
+    ChartLineUp as PiChartLineUp,
+    EnvelopeSimple as PiEnvelopeSimple,
+    FileText as PiFileText,
+    Flag as PiFlag,
+    IdentificationBadge as PiIdentificationBadge,
+    Toolbox as PiToolbox,
+    MapPin as PiMapPin,
+    Mountains as PiMountains,
+    SealCheck as PiSealCheck,
+    Target as PiTarget,
+    User as PiUser,
+    UsersThree as PiUsersThree,
+} from '@phosphor-icons/react';
 import CvViewerModal from '@/components/client/cv-viewer';
 import UserAvatar, { avatarUrl } from '@/components/client/avatar';
+import { JobSuggestion, TelegramCard } from './side-cards';
 import { BasicModal, ExperienceModal, GoalsModal, ReferenceModal, SkillsModal } from './modals';
 import ui from '@/styles/client.module.scss';
 import p from '@/styles/profile.module.scss';
@@ -42,12 +60,31 @@ const month = (value?: string) =>
     value && /^\d{4}-\d{2}$/.test(value) ? `${value.slice(5)}/${value.slice(0, 4)}` : '';
 const labelOf = (list: { label: string; value: string }[], value?: string | null) =>
     list.find(item => item.value === value)?.label;
+// "Dario Amodei" -> "DA", "Nguyễn Văn Nam" -> "NN"
+const initials = (name: string) => {
+    const words = name.trim().split(/\s+/).filter(Boolean);
+    return ((words[0]?.[0] ?? '') + (words.length > 1 ? words[words.length - 1][0] : '')).toUpperCase();
+};
 const LEVEL_TIPS = ['Cơ bản', 'Khá', 'Tốt', 'Rất tốt', 'Chuyên gia'];
+const MAX_CVS = 3;
 
-const Card = ({ title, action, children }: { title: string; action?: React.ReactNode; children: React.ReactNode }) => (
+const Card = ({
+    title,
+    icon,
+    action,
+    children,
+}: {
+    title: string;
+    icon: React.ReactNode;
+    action?: React.ReactNode;
+    children: React.ReactNode;
+}) => (
     <section className={p.card}>
         <header className={p.cardHead}>
-            <h2>{title}</h2>
+            <h2>
+                {icon}
+                {title}
+            </h2>
             {action}
         </header>
         {children}
@@ -74,12 +111,11 @@ const ProfilePage = () => {
     const isEmployer = useIsEmployer();
     const isVip = useIsVip();
     const openAuth = useAuthModal();
-    const openAccount = useAccountModal();
     const [profile, setProfile] = useState<IProfile | null>(null);
     const [status, setStatus] = useState<'loading' | 'error' | 'ready'>('loading');
     const [editing, setEditing] = useState<Editing>(null);
     const [cvPercent, setCvPercent] = useState<number | null>(null);
-    const [viewingCv, setViewingCv] = useState(false);
+    const [viewingCv, setViewingCv] = useState<number | null>(null);
     const [avatarBusy, setAvatarBusy] = useState(false);
 
     const load = useCallback(async () => {
@@ -99,7 +135,7 @@ const ProfilePage = () => {
 
     const save = async (patch: Partial<IProfile>) => {
         if (!profile) return false;
-        const { email: _email, updatedAt: _updatedAt, cvUpdatedAt: _cvUpdatedAt, ...body } = { ...profile, ...patch };
+        const { email: _email, updatedAt: _updatedAt, ...body } = { ...profile, ...patch };
         try {
             const res = await callSaveMyProfile(body);
             if (!res.data) throw new Error(errorMessage(res.message, 'Chưa thể lưu hồ sơ. Vui lòng thử lại.'));
@@ -108,9 +144,10 @@ const ProfilePage = () => {
             message.success('Đã lưu hồ sơ.');
             return true;
         } catch (error) {
-            notification.error({
-                message: 'Chưa thể lưu hồ sơ',
-                description: (error instanceof Error && error.message) || 'Vui lòng thử lại.',
+            message.error({
+                content: (error instanceof Error && error.message) || 'Vui lòng thử lại.',
+                key: 'Chưa thể lưu hồ sơ',
+                duration: 4,
             });
             return false;
         }
@@ -131,7 +168,7 @@ const ProfilePage = () => {
             if (!res.data?.fileName) throw new Error();
             await save({ avatar: res.data.fileName });
         } catch {
-            notification.error({ message: 'Chưa tải được ảnh', description: 'Vui lòng thử lại.' });
+            message.error({ content: 'Vui lòng thử lại.', key: 'Chưa tải được ảnh', duration: 4 });
         } finally {
             setAvatarBusy(false);
         }
@@ -139,11 +176,7 @@ const ProfilePage = () => {
 
     const toggleVisible = (checked: boolean) => save({ visibleToEmployers: checked });
 
-    const toggleAlert = async (checked: boolean) => {
-        if (!(await save({ jobAlert: checked })) || !checked) return;
-        const subscription = await callGetSubscriberSkills().catch(() => null);
-        if (!subscription?.data?.skills?.length) openAccount('email-by-skills');
-    };
+    const toggleAlert = (checked: boolean) => save({ jobAlert: checked });
 
     const upsert = <T,>(list: T[], index: number | null, item: T) =>
         index === null ? [...list, item] : list.map((current, position) => (position === index ? item : current));
@@ -154,12 +187,16 @@ const ProfilePage = () => {
         showUploadList: false,
         disabled: cvPercent !== null,
         beforeUpload: file => {
+            if ((profile?.cvs.length ?? 0) >= MAX_CVS) {
+                message.error(`Hồ sơ giữ tối đa ${MAX_CVS} tệp. Hãy xóa bớt một tệp trước.`);
+                return Upload.LIST_IGNORE;
+            }
             if (!isCvFile(file.name)) {
-                message.error(`CV cần là ${CV_HINT}.`);
+                message.error(`Tệp cần là ${CV_HINT}.`);
                 return Upload.LIST_IGNORE;
             }
             if (file.size > 5 * 1024 * 1024) {
-                message.error('CV tối đa 5 MB.');
+                message.error('Mỗi tệp tối đa 5 MB.');
                 return Upload.LIST_IGNORE;
             }
             return true;
@@ -169,12 +206,13 @@ const ProfilePage = () => {
             setCvPercent(0);
             try {
                 const res = await callUploadSingleFile(picked, 'resume', setCvPercent);
-                if (!res.data) throw new Error(errorMessage(res.message, 'Tải CV chưa thành công.'));
-                await save({ cvUrl: res.data.fileName, cvName: picked.name });
+                if (!res.data) throw new Error(errorMessage(res.message, 'Tải tệp chưa thành công.'));
+                await save({ cvs: [...(profile?.cvs ?? []), { url: res.data.fileName, name: picked.name }] });
             } catch (error) {
-                notification.error({
-                    message: 'Tải CV chưa thành công',
-                    description: (error instanceof Error && error.message) || 'Vui lòng thử lại.',
+                message.error({
+                    content: (error instanceof Error && error.message) || 'Vui lòng thử lại.',
+                    key: 'Tải tệp chưa thành công',
+                    duration: 4,
                 });
             } finally {
                 setCvPercent(null);
@@ -213,7 +251,7 @@ const ProfilePage = () => {
                           done: profile.references.length > 0,
                           open: () => setEditing({ kind: 'reference', index: null }),
                       },
-                      { label: 'CV của bạn', done: Boolean(profile.cvUrl), open: undefined },
+                      { label: 'CV của bạn', done: profile.cvs.length > 0, open: undefined },
                   ]
                 : [],
         [profile],
@@ -245,9 +283,39 @@ const ProfilePage = () => {
             </div>
         );
     }
+    // every state of the profile still shows the other account tabs
+    const page = (content: React.ReactNode) => (
+        <div className={`${ui.container} ${p.page}`}>
+            <h1 className={p.pageTitle}>Quản lý hồ sơ</h1>
+            <AccountTabs
+                profile={content}
+                alertOn={profile?.jobAlert}
+                mySkills={profile?.skills.map(skill => skill.name)}
+                alert={
+                    profile && (
+                        <div className={p.alertBanner}>
+                            <span className={p.alertIcon}>
+                                <PiEnvelopeSimple aria-hidden="true" />
+                            </span>
+                            <div>
+                                <strong id="alert-label">
+                                    {profile.jobAlert ? 'Thông báo việc làm đang bật' : 'Thông báo việc làm đang tắt'}
+                                </strong>
+                                <small>
+                                    Gửi tới <b>{profile.email}</b>
+                                </small>
+                            </div>
+                            <Switch checked={profile.jobAlert} onChange={toggleAlert} aria-labelledby="alert-label" />
+                        </div>
+                    )
+                }
+            />
+        </div>
+    );
+
     if (status === 'loading' || !profile) {
-        return (
-            <div className={`${ui.container} ${p.page}`}>
+        return page(
+            <>
                 {status === 'error' ? (
                     <StatePanel
                         icon={<ReloadOutlined />}
@@ -262,25 +330,27 @@ const ProfilePage = () => {
                 ) : (
                     <Skeleton active paragraph={{ rows: 8 }} />
                 )}
-            </div>
+            </>,
         );
     }
 
     const chips = [
-        profile.age ? `${profile.age} tuổi` : null,
-        ({ MALE: 'Nam', FEMALE: 'Nữ', OTHER: 'Khác' } as Record<string, string>)[profile.gender ?? ''] ?? null,
-        profile.address,
-        labelOf(EXPERIENCE_LIST, profile.experience),
-        labelOf(LEVEL_LIST, profile.level),
-        profile.industry,
-        profile.occupation,
-    ].filter(Boolean) as string[];
+        { icon: <PiCalendarBlank />, text: profile.age ? `${profile.age} tuổi` : null },
+        {
+            icon: <PiUser />,
+            text: ({ MALE: 'Nam', FEMALE: 'Nữ', OTHER: 'Khác' } as Record<string, string>)[profile.gender ?? ''],
+        },
+        { icon: <PiMapPin />, text: profile.address },
+        { icon: <PiBriefcase />, text: labelOf(EXPERIENCE_LIST, profile.experience) },
+        { icon: <PiChartLineUp />, text: labelOf(LEVEL_LIST, profile.level) },
+        { icon: <PiBuildings />, text: profile.industry },
+        { icon: <PiIdentificationBadge />, text: profile.occupation },
+    ].filter(chip => chip.text);
     const experience = editing && typeof editing === 'object' && editing.kind === 'experience' ? editing : null;
     const reference = editing && typeof editing === 'object' && editing.kind === 'reference' ? editing : null;
 
-    return (
-        <div className={`${ui.container} ${p.page}`}>
-            <h1 className={p.pageTitle}>Quản lý hồ sơ</h1>
+    return page(
+        <>
             <div className={p.layout}>
                 <div className={p.main}>
                     <section className={`${p.card} ${p.hero}`}>
@@ -355,7 +425,10 @@ const ProfilePage = () => {
                             {chips.length > 0 ? (
                                 <ul className={p.chips}>
                                     {chips.map(chip => (
-                                        <li key={chip}>{chip}</li>
+                                        <li key={chip.text}>
+                                            {chip.icon}
+                                            {chip.text}
+                                        </li>
                                     ))}
                                 </ul>
                             ) : (
@@ -363,23 +436,27 @@ const ProfilePage = () => {
                                     Bổ sung kinh nghiệm, cấp bậc, lĩnh vực và ngành nghề để nhà tuyển dụng hiểu bạn hơn.
                                 </p>
                             )}
-                            <div className={p.alertRow}>
+                        </div>
+                        <div className={p.toggles}>
+                            <div className={p.toggle}>
+                                <div>
+                                    <strong id="alert-toggle">
+                                        {profile.jobAlert
+                                            ? 'Đang bật thông báo việc làm'
+                                            : 'Thông báo việc làm đang tắt'}
+                                    </strong>
+                                    <small>
+                                        Nhận email khi có việc làm phù hợp với kỹ năng bạn chọn, gửi tới {profile.email}
+                                        .
+                                    </small>
+                                </div>
                                 <Switch
                                     checked={profile.jobAlert}
                                     onChange={toggleAlert}
-                                    aria-labelledby="alert-label"
+                                    aria-labelledby="alert-toggle"
                                 />
-                                <div>
-                                    <strong id="alert-label">Đang bật thông báo việc làm</strong>
-                                    <small>Nhận email khi có việc làm phù hợp với kỹ năng bạn chọn.</small>
-                                </div>
                             </div>
-                            <div className={p.alertRow}>
-                                <Switch
-                                    checked={profile.visibleToEmployers}
-                                    onChange={toggleVisible}
-                                    aria-labelledby="visible-label"
-                                />
+                            <div className={p.toggle}>
                                 <div>
                                     <strong id="visible-label">Cho phép nhà tuyển dụng tìm thấy hồ sơ</strong>
                                     <small>
@@ -387,12 +464,20 @@ const ProfilePage = () => {
                                         nào.
                                     </small>
                                 </div>
+                                <Switch
+                                    checked={profile.visibleToEmployers}
+                                    onChange={toggleVisible}
+                                    aria-labelledby="visible-label"
+                                />
                             </div>
                         </div>
                     </section>
 
+                    <RecentApplications />
+
                     <Card
                         title="Mục tiêu nghề nghiệp"
+                        icon={<PiTarget aria-hidden="true" />}
                         action={<EditButton label="Sửa mục tiêu nghề nghiệp" onClick={() => setEditing('goals')} />}
                     >
                         {profile.shortGoals.length + profile.longGoals.length === 0 ? (
@@ -402,7 +487,9 @@ const ProfilePage = () => {
                         ) : (
                             <div className={p.goals}>
                                 <div>
-                                    <h3>Mục tiêu ngắn hạn</h3>
+                                    <h3>
+                                        <PiFlag aria-hidden="true" /> Mục tiêu ngắn hạn
+                                    </h3>
                                     {profile.shortGoals.length ? (
                                         <ul>
                                             {profile.shortGoals.map(goal => (
@@ -414,7 +501,9 @@ const ProfilePage = () => {
                                     )}
                                 </div>
                                 <div>
-                                    <h3>Mục tiêu dài hạn</h3>
+                                    <h3>
+                                        <PiMountains aria-hidden="true" /> Mục tiêu dài hạn
+                                    </h3>
                                     {profile.longGoals.length ? (
                                         <ul>
                                             {profile.longGoals.map(goal => (
@@ -431,6 +520,7 @@ const ProfilePage = () => {
 
                     <Card
                         title="Kinh nghiệm làm việc"
+                        icon={<PiBriefcase aria-hidden="true" />}
                         action={
                             <EditButton
                                 label="Thêm kinh nghiệm"
@@ -458,7 +548,7 @@ const ProfilePage = () => {
                                             <span>{item.company}</span>
                                             <small>
                                                 {month(item.fromMonth)} –{' '}
-                                                {item.current ? 'Hiện tại' : month(item.toMonth) || '—'}
+                                                {item.current ? 'Hiện tại' : month(item.toMonth) || 'chưa rõ'}
                                             </small>
                                             {item.description && <p>{item.description}</p>}
                                         </div>
@@ -496,12 +586,13 @@ const ProfilePage = () => {
                     </Card>
 
                     <Card
-                        title="Kỹ năng"
+                        title="Kỹ năng & mức thành thạo"
+                        icon={<PiToolbox aria-hidden="true" />}
                         action={<EditButton label="Sửa kỹ năng" onClick={() => setEditing('skills')} />}
                     >
                         {profile.skills.length === 0 ? (
                             <p className={p.placeholder}>
-                                Chưa có kỹ năng. Thêm quản lý thời gian, giao tiếp tiếng Anh, công nghệ bạn dùng…
+                                Chưa có kỹ năng. Thêm quản lý thời gian, giao tiếp tiếng Anh, công cụ bạn dùng…
                             </p>
                         ) : (
                             <ul className={p.skills}>
@@ -522,6 +613,7 @@ const ProfilePage = () => {
 
                     <Card
                         title="Người tham khảo"
+                        icon={<PiUsersThree aria-hidden="true" />}
                         action={
                             <EditButton
                                 label="Thêm người tham khảo"
@@ -536,13 +628,25 @@ const ProfilePage = () => {
                             <ul className={p.references}>
                                 {profile.references.map((item, index) => (
                                     <li key={`${item.name}-${index}`}>
-                                        <div>
+                                        <span className={p.refAvatar} aria-hidden="true">
+                                            {initials(item.name)}
+                                        </span>
+                                        <div className={p.refBody}>
                                             <strong>{item.name}</strong>
                                             <span>
                                                 {[item.title, item.company].filter(Boolean).join(' · ') ||
                                                     'Chưa cập nhật chức vụ'}
                                             </span>
-                                            <small>{[item.phone, item.email].filter(Boolean).join(' · ')}</small>
+                                            {(item.phone || item.email) && (
+                                                <small>
+                                                    {item.phone && (
+                                                        <a href={`tel:${item.phone.replace(/[^\d+]/g, '')}`}>
+                                                            {item.phone}
+                                                        </a>
+                                                    )}
+                                                    {item.email && <a href={`mailto:${item.email}`}>{item.email}</a>}
+                                                </small>
+                                            )}
                                         </div>
                                         <div className={p.rowActions}>
                                             <EditButton
@@ -577,63 +681,99 @@ const ProfilePage = () => {
                         )}
                     </Card>
 
-                    <Card title="CV của bạn">
+                    <Card
+                        title={`CV và chứng chỉ (${profile.cvs.length}/${MAX_CVS})`}
+                        icon={<PiFileText aria-hidden="true" />}
+                    >
+                        {profile.cvs.length > 0 && (
+                            <ul className={p.cvList}>
+                                {profile.cvs.map((cv, index) => (
+                                    <li key={cv.url} className={p.cvFile}>
+                                        <span className={p.cvIcon} aria-hidden="true">
+                                            <FileTextOutlined />
+                                        </span>
+                                        <div>
+                                            <strong>{cv.name || cv.url}</strong>
+                                            <small>
+                                                {cv.updatedAt
+                                                    ? `Cập nhật ${dayjs(cv.updatedAt).format('DD/MM/YYYY')}`
+                                                    : 'Đã tải lên'}
+                                            </small>
+                                        </div>
+                                        <div className={p.rowActions}>
+                                            <button
+                                                type="button"
+                                                className={ui.btnOutline}
+                                                onClick={() => setViewingCv(index)}
+                                            >
+                                                Xem
+                                            </button>
+                                            <Popconfirm
+                                                title="Xóa tệp này khỏi hồ sơ?"
+                                                okText="Xóa"
+                                                cancelText="Hủy"
+                                                onConfirm={() =>
+                                                    save({
+                                                        cvs: profile.cvs.filter((_, position) => position !== index),
+                                                    })
+                                                }
+                                            >
+                                                <Button
+                                                    danger
+                                                    type="text"
+                                                    icon={<DeleteOutlined />}
+                                                    aria-label={`Xóa ${cv.name || 'tệp'}`}
+                                                />
+                                            </Popconfirm>
+                                        </div>
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
                         {cvPercent !== null ? (
                             <div className={p.cvBusy}>
                                 <FileTextOutlined aria-hidden="true" />
                                 <div>
-                                    <strong>Đang tải CV…</strong>
+                                    <strong>Đang tải tệp…</strong>
                                     <Progress percent={cvPercent} strokeColor="#E3763C" size="small" />
                                 </div>
                             </div>
-                        ) : profile.cvUrl ? (
-                            <div className={p.cvFile}>
-                                <span className={p.cvIcon} aria-hidden="true">
-                                    <FileTextOutlined />
-                                </span>
-                                <div>
-                                    <strong>{profile.cvName || profile.cvUrl}</strong>
-                                    <small>
-                                        {profile.cvUpdatedAt
-                                            ? `Cập nhật ${dayjs(profile.cvUpdatedAt).format('DD/MM/YYYY')}`
-                                            : 'Đã tải lên'}
-                                    </small>
-                                </div>
-                                <div className={p.rowActions}>
-                                    <button type="button" className={ui.btnOutline} onClick={() => setViewingCv(true)}>
-                                        Xem CV
-                                    </button>
-                                    <Upload {...uploadProps}>
-                                        <Button icon={<CloudUploadOutlined />}>Thay CV</Button>
-                                    </Upload>
-                                    <Popconfirm
-                                        title="Xóa CV khỏi hồ sơ?"
-                                        okText="Xóa"
-                                        cancelText="Hủy"
-                                        onConfirm={() => save({ cvUrl: null, cvName: null })}
-                                    >
-                                        <Button danger type="text" icon={<DeleteOutlined />} aria-label="Xóa CV" />
-                                    </Popconfirm>
-                                </div>
-                            </div>
-                        ) : (
+                        ) : profile.cvs.length === 0 ? (
                             <Upload.Dragger {...uploadProps} className={p.dragger}>
                                 <p className={p.draggerIcon}>
                                     <CloudUploadOutlined />
                                 </p>
                                 <p>
-                                    <strong>Kéo thả CV vào đây hoặc bấm để chọn</strong>
+                                    <strong>Kéo thả tệp vào đây hoặc bấm để chọn</strong>
                                 </p>
-                                <p className={p.placeholder}>{CV_HINT} · tối đa 5 MB</p>
+                                <p className={p.placeholder}>
+                                    {CV_HINT} · tối đa {MAX_CVS} tệp, mỗi tệp 5 MB
+                                </p>
+                                <p className={p.placeholder}>Ví dụ: CV tiếng Anh, CV tiếng Việt, chứng chỉ IELTS</p>
                             </Upload.Dragger>
+                        ) : profile.cvs.length < MAX_CVS ? (
+                            <div className={p.cvAdd}>
+                                <Upload {...uploadProps}>
+                                    <Button icon={<CloudUploadOutlined />}>Thêm tệp</Button>
+                                </Upload>
+                                <small className={p.placeholder}>{CV_HINT} · mỗi tệp tối đa 5 MB</small>
+                            </div>
+                        ) : (
+                            <small className={p.placeholder}>
+                                Hồ sơ đã đủ {MAX_CVS} tệp. Xóa bớt một tệp để thêm tệp khác.
+                            </small>
                         )}
                     </Card>
                 </div>
 
-                <aside className={p.side} aria-label="Mức độ hoàn thiện hồ sơ">
+                <aside className={p.side}>
+                    <NextInterview />
                     <section className={p.card}>
                         <header className={p.cardHead}>
-                            <h2>Hoàn thiện hồ sơ</h2>
+                            <h2>
+                                <PiSealCheck aria-hidden="true" />
+                                Hoàn thiện hồ sơ
+                            </h2>
                         </header>
                         <div className={p.percent}>
                             <Progress type="circle" percent={percent} size={96} strokeColor="#E3763C" />
@@ -657,31 +797,21 @@ const ProfilePage = () => {
                             ))}
                         </ul>
                     </section>
-                    <section className={p.card}>
-                        <header className={p.cardHead}>
-                            <h2>Lối tắt</h2>
-                        </header>
-                        <div className={p.shortcuts}>
-                            <button type="button" onClick={() => openAccount('user-resume')}>
-                                Hồ sơ đã ứng tuyển
-                            </button>
-                            <button type="button" onClick={() => openAccount('saved-jobs')}>
-                                Việc làm đã lưu
-                            </button>
-                            <button type="button" onClick={() => openAccount('email-by-skills')}>
-                                Nhận việc qua email
-                            </button>
-                        </div>
-                    </section>
+                    <JobSuggestion
+                        name={profile.name}
+                        skills={profile.skills.map(skill => skill.name)}
+                        onAddSkills={() => setEditing('skills')}
+                    />
+                    <TelegramCard alertOn={profile.jobAlert} headline={profile.headline} />
                 </aside>
             </div>
 
             <CvViewerModal
-                open={viewingCv}
-                endpoint="/api/v1/me/profile/cv"
-                file={profile.cvUrl}
-                name={profile.cvName}
-                onClose={() => setViewingCv(false)}
+                open={viewingCv !== null}
+                endpoint={`/api/v1/me/profile/cv?index=${viewingCv ?? 0}`}
+                file={profile.cvs[viewingCv ?? 0]?.url}
+                name={profile.cvs[viewingCv ?? 0]?.name}
+                onClose={() => setViewingCv(null)}
             />
             <BasicModal open={editing === 'basic'} onClose={() => setEditing(null)} profile={profile} onSave={save} />
             <GoalsModal open={editing === 'goals'} onClose={() => setEditing(null)} profile={profile} onSave={save} />
@@ -707,7 +837,7 @@ const ProfilePage = () => {
                     save({ references: upsert(profile.references, reference?.index ?? null, item) })
                 }
             />
-        </div>
+        </>,
     );
 };
 

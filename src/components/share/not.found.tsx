@@ -8,7 +8,7 @@ const NotFound = () => {
             <Result
                 status="404"
                 title="404"
-                subTitle="Trang này không còn tồn tại. Khám phá cơ hội mới trên itjobs."
+                subTitle="Trang này không còn tồn tại. Khám phá cơ hội mới trên jobhunters."
                 extra={
                     <Button type="primary" onClick={() => navigate('/')}>
                         Về trang chủ

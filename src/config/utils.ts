@@ -42,32 +42,34 @@ export const EXPERIENCE_LIST = [
 ];
 
 export const INDUSTRY_LIST = [
-    'Phần mềm & Dịch vụ CNTT',
-    'Trí tuệ nhân tạo & Dữ liệu',
-    'Fintech & Ngân hàng',
-    'Thương mại điện tử',
-    'Viễn thông & Hạ tầng',
-    'Ô tô & Sản xuất thông minh',
-    'Game & Giải trí số',
-    'Y tế & Giáo dục số',
-    'An ninh mạng',
+    'Bán lẻ & Hàng tiêu dùng',
+    'Tài chính & Ngân hàng',
+    'Sản xuất & Kỹ thuật',
+    'Xây dựng & Bất động sản',
+    'Giáo dục & Đào tạo',
+    'Y tế & Dược phẩm',
+    'Du lịch, Nhà hàng & Khách sạn',
+    'Vận tải & Logistics',
+    'Truyền thông & Quảng cáo',
+    'Công nghệ & Viễn thông',
+    'Nông nghiệp & Thực phẩm',
     'Lĩnh vực khác',
 ];
 
 export const OCCUPATION_LIST = [
-    'Lập trình Backend',
-    'Lập trình Frontend',
-    'Lập trình Full-stack',
-    'Lập trình Mobile (iOS/Android)',
-    'Kiểm thử phần mềm (QA/QC)',
-    'DevOps / Cloud',
-    'Dữ liệu & AI/ML',
-    'An ninh mạng',
-    'Thiết kế UI/UX',
-    'Quản lý sản phẩm (PM/PO)',
-    'Phân tích nghiệp vụ (BA)',
-    'Hệ thống nhúng / IoT',
-    'Quản trị hệ thống & Mạng',
+    'Kinh doanh / Bán hàng',
+    'Marketing / Truyền thông',
+    'Chăm sóc khách hàng',
+    'Kế toán / Kiểm toán',
+    'Tài chính / Ngân hàng',
+    'Nhân sự / Hành chính',
+    'Giáo dục / Đào tạo',
+    'Y tế / Dược',
+    'Thiết kế / Sáng tạo',
+    'Kỹ thuật / Sản xuất',
+    'Logistics / Kho vận',
+    'Công nghệ thông tin',
+    'Luật / Pháp lý',
     'Ngành nghề khác',
 ];
 
@@ -139,7 +141,6 @@ export const RESUME_NEXT: Record<string, string[]> = {
 
 export const SHORTLIST_STATUSES = ['SHORTLISTED', 'INTERVIEW', 'ACCEPTED'];
 
-/** File types a CV upload accepts (the server checks the file's real content as well). */
 export const CV_EXTENSIONS = ['pdf', 'doc', 'docx', 'odt', 'rtf', 'jpg', 'jpeg', 'png', 'webp'];
 export const CV_ACCEPT = CV_EXTENSIONS.map(extension => `.${extension}`).join(',');
 export const CV_HINT = 'PDF, Word hoặc ảnh (JPG, PNG, WEBP)';
@@ -251,17 +252,17 @@ export const companyPath = (company: { id?: string | number; name?: string }) =>
     `/company/${convertSlug(company.name || 'cong-ty')}?id=${company.id}`;
 
 export const nonAccentVietnamese = (str: string) => {
-    str = str.replace(/A|Á|À|Ã|Ạ|Â|Ấ|Ầ|Ẫ|Ậ|Ă|Ắ|Ằ|Ẵ|Ặ/g, 'A');
+    str = str.replace(/A|Á|À|Ả|Ã|Ạ|Â|Ấ|Ầ|Ẩ|Ẫ|Ậ|Ă|Ắ|Ằ|Ẳ|Ẵ|Ặ/g, 'A');
     str = str.replace(/à|á|ạ|ả|ã|â|ầ|ấ|ậ|ẩ|ẫ|ă|ằ|ắ|ặ|ẳ|ẵ/g, 'a');
-    str = str.replace(/E|É|È|Ẽ|Ẹ|Ê|Ế|Ề|Ễ|Ệ/, 'E');
+    str = str.replace(/E|É|È|Ẻ|Ẽ|Ẹ|Ê|Ế|Ề|Ể|Ễ|Ệ/g, 'E');
     str = str.replace(/è|é|ẹ|ẻ|ẽ|ê|ề|ế|ệ|ể|ễ/g, 'e');
-    str = str.replace(/I|Í|Ì|Ĩ|Ị/g, 'I');
+    str = str.replace(/I|Í|Ì|Ỉ|Ĩ|Ị/g, 'I');
     str = str.replace(/ì|í|ị|ỉ|ĩ/g, 'i');
-    str = str.replace(/O|Ó|Ò|Õ|Ọ|Ô|Ố|Ồ|Ỗ|Ộ|Ơ|Ớ|Ờ|Ỡ|Ợ/g, 'O');
+    str = str.replace(/O|Ó|Ò|Ỏ|Õ|Ọ|Ô|Ố|Ồ|Ổ|Ỗ|Ộ|Ơ|Ớ|Ờ|Ở|Ỡ|Ợ/g, 'O');
     str = str.replace(/ò|ó|ọ|ỏ|õ|ô|ồ|ố|ộ|ổ|ỗ|ơ|ờ|ớ|ợ|ở|ỡ/g, 'o');
-    str = str.replace(/U|Ú|Ù|Ũ|Ụ|Ư|Ứ|Ừ|Ữ|Ự/g, 'U');
+    str = str.replace(/U|Ú|Ù|Ủ|Ũ|Ụ|Ư|Ứ|Ừ|Ử|Ữ|Ự/g, 'U');
     str = str.replace(/ù|ú|ụ|ủ|ũ|ư|ừ|ứ|ự|ử|ữ/g, 'u');
-    str = str.replace(/Y|Ý|Ỳ|Ỹ|Ỵ/g, 'Y');
+    str = str.replace(/Y|Ý|Ỳ|Ỷ|Ỹ|Ỵ/g, 'Y');
     str = str.replace(/ỳ|ý|ỵ|ỷ|ỹ/g, 'y');
     str = str.replace(/Đ/g, 'D');
     str = str.replace(/đ/g, 'd');

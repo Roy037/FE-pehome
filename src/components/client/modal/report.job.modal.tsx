@@ -19,7 +19,7 @@ const ReportJobModal = ({ open, onClose, jobId, jobName }: IProps) => {
         try {
             const res = await callReportJob(String(jobId), reason, detail?.trim());
             if (+res.statusCode === 201) {
-                message.success('Đã gửi báo cáo. Cảm ơn bạn đã giúp itjobs giữ cộng đồng an toàn.');
+                message.success('Đã gửi báo cáo. Cảm ơn bạn đã giúp jobhunters giữ cộng đồng an toàn.');
                 form.resetFields();
                 onClose();
             } else {

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { notification } from 'antd';
+import { message } from 'antd';
 import { FaFacebook, FaLinkedin } from 'react-icons/fa';
 import { FcGoogle } from 'react-icons/fc';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -28,7 +28,7 @@ export const useOAuthError = () => {
     useEffect(() => {
         const code = new URLSearchParams(search).get('oauth_error');
         if (!code) return;
-        notification.error({ message: 'Chưa thể đăng nhập', description: ERRORS[code] ?? ERRORS.failed, duration: 6 });
+        message.error({ content: ERRORS[code] ?? ERRORS.failed, key: 'Chưa thể đăng nhập', duration: 6 });
         navigate(pathname, { replace: true });
     }, [search, pathname, navigate]);
 };

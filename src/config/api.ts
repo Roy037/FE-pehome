@@ -1,6 +1,7 @@
 import {
     IAdminOrder,
     IAdminStats,
+    IRevenueStats,
     ITalent,
     ITalentDetail,
     IJobReport,
@@ -27,6 +28,7 @@ import {
     IRole,
     ISkill,
     ISubscribers,
+    IJobAlertSend,
     IReview,
     ICompanyReviews,
     ISavedJob,
@@ -142,7 +144,7 @@ export const callUploadSingleFile = (file: any, folderType: string, onProgress?:
  * Saved jobs & reviews (current user)
  */
 export const callFetchMyProfile = () => axios.get<IBackendRes<IProfile>>('/api/v1/me/profile');
-export const callSaveMyProfile = (profile: Omit<IProfile, 'email' | 'updatedAt' | 'cvUpdatedAt'>) =>
+export const callSaveMyProfile = (profile: Omit<IProfile, 'email' | 'updatedAt'>) =>
     axios.put<IBackendRes<IProfile>>('/api/v1/me/profile', profile);
 export const callFetchSavedJobs = () => axios.get<IBackendRes<IJob[]>>('/api/v1/me/saved-jobs');
 export const callSaveJob = (jobId: string) => axios.put<IBackendRes<null>>(`/api/v1/me/saved-jobs/${jobId}`);
@@ -158,6 +160,8 @@ export const callUnlockJob = (id: string | number) => axios.put<IBackendRes<IJob
 export const callFetchPlans = () => axios.get<IBackendRes<IPlan[]>>('/api/v1/plans');
 export const callFetchMyPlan = () => axios.get<IBackendRes<IMyPlan>>('/api/v1/me/plan');
 export const callFetchAdminStats = () => axios.get<IBackendRes<IAdminStats>>('/api/v1/admin/stats');
+export const callFetchRevenue = (from: string, to: string) =>
+    axios.get<IBackendRes<IRevenueStats>>(`/api/v1/admin/stats/revenue?from=${from}&to=${to}`);
 export const callFetchOrders = (query: string) =>
     axios.get<IBackendRes<IModelPaginate<IAdminOrder>>>(`/api/v1/orders?${query}`);
 export const callFetchTalents = (query: string) =>
@@ -368,6 +372,8 @@ export const callFetchResumeById = (id: string) => {
     return axios.get<IBackendRes<IResume>>(`/api/v1/resumes/${id}`);
 };
 
+export const callWithdrawResume = (id: string) => axios.post<IBackendRes<null>>(`/api/v1/resumes/${id}/withdraw`);
+
 export const callFetchResumeByUser = () => {
     return axios.post<IBackendRes<IModelPaginate<IResume>>>(`/api/v1/resumes/by-user`);
 };
@@ -431,6 +437,12 @@ export const callCreateSubscriber = (subs: ISubscribers) => {
 export const callGetSubscriberSkills = () => {
     return axios.post<IBackendRes<ISubscribers>>('/api/v1/subscribers/skills');
 };
+
+export const callFetchAlertHistory = () => axios.get<IBackendRes<IJobAlertSend[]>>('/api/v1/subscribers/history');
+export const callFetchTelegram = () =>
+    axios.get<IBackendRes<{ enabled: boolean; linked: boolean }>>('/api/v1/me/telegram');
+export const callLinkTelegram = () => axios.post<IBackendRes<{ url: string }>>('/api/v1/me/telegram/link');
+export const callUnlinkTelegram = () => axios.delete<IBackendRes<null>>('/api/v1/me/telegram');
 
 export const callUpdateSubscriber = (subs: ISubscribers) => {
     return axios.put<IBackendRes<ISubscribers>>(`/api/v1/subscribers`, { ...subs });

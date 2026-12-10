@@ -121,7 +121,7 @@ export const BasicModal = ({
                     <Input placeholder="Ví dụ: Cầu Giấy, Hà Nội" />
                 </Form.Item>
                 <Form.Item label="Chức danh" name="headline" rules={[{ max: 120, message: 'Tối đa 120 ký tự.' }]}>
-                    <Input placeholder="Ví dụ: Frontend Developer" />
+                    <Input placeholder="Ví dụ: Nhân viên kinh doanh" />
                 </Form.Item>
                 <div className={p.formRow}>
                     <Form.Item label="Kinh nghiệm" name="experience">
@@ -306,7 +306,7 @@ export const ExperienceModal = ({
                         { max: 150, message: 'Tối đa 150 ký tự.' },
                     ]}
                 >
-                    <Input placeholder="Ví dụ: Backend Developer" />
+                    <Input placeholder="Ví dụ: Chuyên viên marketing" />
                 </Form.Item>
                 <div className={p.formRow}>
                     <Form.Item
@@ -369,7 +369,7 @@ export const ExperienceModal = ({
                         rows={4}
                         maxLength={2000}
                         showCount
-                        placeholder="Trách nhiệm chính, thành tựu, công nghệ đã dùng…"
+                        placeholder="Trách nhiệm chính, thành tựu, công cụ đã dùng…"
                     />
                 </Form.Item>
             </Form>

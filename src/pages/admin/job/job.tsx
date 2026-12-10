@@ -84,6 +84,13 @@ const JobPage = () => {
                 return <>{formatSalary(entity.salary, entity.salaryMax)}</>;
             },
         },
+        {
+            title: 'Ứng viên',
+            dataIndex: 'applicants',
+            width: 90,
+            align: 'center',
+            hideInSearch: true,
+        },
         // {
         //     title: 'Level',
         //     dataIndex: 'level',

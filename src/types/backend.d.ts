@@ -118,6 +118,8 @@ export interface IUser {
 export interface IJob {
     id?: string;
     name: string;
+    /** only in the job list, for admins and the post's own employer */
+    applicants?: number;
     pinnedUntil?: string | null;
     skills: ISkill[];
     company?: { id: string; name: string } & Partial<Omit<ICompany, 'id' | 'name'>>;
@@ -157,7 +159,16 @@ export interface IResume {
     companyName?: string;
     applicantPlan?: PlanCode | null;
     user?: { id: string; name: string };
-    job?: { id: string; name: string };
+    job?: {
+        id: string;
+        name: string;
+        location?: string;
+        salary?: number;
+        salaryMax?: number | null;
+        workMode?: string | null;
+        companyLogo?: string | null;
+        skills?: string[];
+    };
     companyId:
         | string
         | {
@@ -231,11 +242,17 @@ export interface ICompanyReviews {
     result: IReview[];
 }
 
+export type AlertFrequency = 'DAILY' | 'EVERY_3_DAYS' | 'WEEKLY';
 export interface ISubscribers {
     id?: string;
     name?: string;
     email?: string;
     skills: ISkill[];
+    location?: string | null;
+    workModes?: string[];
+    minSalary?: number | null;
+    frequency?: AlertFrequency;
+    lastSentAt?: string | null;
     createdBy?: string;
     isDeleted?: boolean;
     deletedAt?: boolean | null;
@@ -331,6 +348,13 @@ export interface IAdminStats {
     };
     months: { month: string; signups: number; applications: number; revenue: number }[];
 }
+export interface IRevenueStats {
+    total: number;
+    paidOrders: number;
+    byPlan: IAdminStats['revenue']['byPlan'];
+    /** period is YYYY-MM-DD for ranges up to 31 days, otherwise YYYY-MM */
+    points: { period: string; revenue: number }[];
+}
 export interface ITalent {
     id: number;
     name: string;
@@ -351,7 +375,7 @@ export interface ITalentDetail {
     shortGoals: string[];
     longGoals: string[];
     experiences: IProfileExperience[];
-    cvName?: string | null;
+    cvNames: string[];
 }
 export interface IAdminOrder {
     order: IOrder;
@@ -395,6 +419,11 @@ export interface IProfileReference {
     phone?: string;
     email?: string;
 }
+export interface IProfileCv {
+    url: string;
+    name?: string | null;
+    updatedAt?: string | null;
+}
 export type Gender = 'MALE' | 'FEMALE' | 'OTHER';
 export interface IProfile {
     name: string;
@@ -415,8 +444,12 @@ export interface IProfile {
     experiences: IProfileExperience[];
     skills: IProfileSkill[];
     references: IProfileReference[];
-    cvUrl?: string | null;
-    cvName?: string | null;
-    cvUpdatedAt?: string | null;
+    cvs: IProfileCv[];
     updatedAt?: string | null;
+}
+
+export interface IJobAlertSend {
+    id: string;
+    sentAt: string;
+    jobCount: number;
 }

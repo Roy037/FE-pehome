@@ -20,7 +20,7 @@ import ChangePasswordModal from './modal/change-password';
 import ChangeAvatarModal from './modal/change-avatar';
 import { callLogout } from '@/config/api';
 import { setLogoutAction } from '@/redux/slice/accountSlide';
-import { useAccountModal } from './modal/manage.account';
+import { useOpenAccount } from './account.tabs';
 import { useUpgradeModal } from './modal/upgrade.modal';
 import { Brand } from './decor';
 import styles from '@/styles/client.module.scss';
@@ -35,7 +35,7 @@ const Header = () => {
     const navigate = useNavigate();
     const dispatch = useAppDispatch();
     const location = useLocation();
-    const openAccount = useAccountModal();
+    const openAccount = useOpenAccount();
     const openUpgrade = useUpgradeModal();
     const isVip = useIsVip();
     const openAuth = useAuthModal();
@@ -357,7 +357,7 @@ const Header = () => {
             </header>
             <ChangePasswordModal open={passwordOpen} onClose={() => setPasswordOpen(false)} />
             <ChangeAvatarModal open={avatarOpen} onClose={() => setAvatarOpen(false)} />
-            <Drawer title="itjobs" open={mobileOpen} onClose={() => setMobileOpen(false)} width={300}>
+            <Drawer title="jobhunters" open={mobileOpen} onClose={() => setMobileOpen(false)} width={300}>
                 <nav className={styles.mobileNav} aria-label="Điều hướng trên điện thoại">
                     {navigation}
                     {isAuthenticated ? (

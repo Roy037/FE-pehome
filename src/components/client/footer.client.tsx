@@ -2,14 +2,14 @@ import { FormEvent, useState } from 'react';
 import { ArrowRightOutlined } from '@ant-design/icons';
 import { Link, useLocation } from 'react-router-dom';
 import { useAppSelector } from '@/redux/hooks';
-import { useAccountModal } from './modal/manage.account';
+import { useOpenAccount } from './account.tabs';
 import { Brand } from './decor';
 import { AuthLink, useAuthModal } from './auth';
 import styles from '@/styles/client.module.scss';
 
 const JobAlertBand = () => {
     const isAuthenticated = useAppSelector(state => state.account.isAuthenticated);
-    const openAccount = useAccountModal();
+    const openAccount = useOpenAccount();
     const openAuth = useAuthModal();
     const [email, setEmail] = useState('');
 
@@ -61,7 +61,7 @@ const JobAlertBand = () => {
 
 const Footer = () => {
     const { pathname } = useLocation();
-    const openAccount = useAccountModal();
+    const openAccount = useOpenAccount();
     const user = useAppSelector(state => state.account.user);
     const manages = Boolean(user.company) || Boolean(user.role?.permissions?.length);
     return (
@@ -71,7 +71,7 @@ const Footer = () => {
                 <div className={`${styles.container} ${styles.footerGrid}`}>
                     <div className={styles.footerBrand}>
                         <Brand />
-                        <p>Tìm việc dễ dàng hơn cùng itjobs — nơi ứng viên và nhà tuyển dụng tìm thấy nhau.</p>
+                        <p>Tìm việc dễ dàng hơn cùng jobhunters, nơi ứng viên và nhà tuyển dụng tìm thấy nhau.</p>
                     </div>
                     <nav aria-labelledby="footer-links">
                         <h3 id="footer-links">Liên kết nhanh</h3>
@@ -141,7 +141,7 @@ const Footer = () => {
                     </nav>
                 </div>
                 <div className={`${styles.container} ${styles.footerBottom}`}>
-                    <span>© {new Date().getFullYear()} itjobs. Bảo lưu mọi quyền.</span>
+                    <span>© {new Date().getFullYear()} jobhunters. Bảo lưu mọi quyền.</span>
                     <span>Cùng bạn trên từng bước của hành trình sự nghiệp.</span>
                 </div>
             </footer>

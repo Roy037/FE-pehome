@@ -1,6 +1,6 @@
 import { ReactNode, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Empty, Rate, Skeleton, Tag } from 'antd';
+import { DatePicker, Empty, Rate, Skeleton, Tag } from 'antd';
 import {
     BankOutlined,
     CrownOutlined,
@@ -17,7 +17,7 @@ import {
     TeamOutlined,
 } from '@ant-design/icons';
 import CountUp from '@/components/share/count-up';
-import dayjs from 'dayjs';
+import dayjs, { Dayjs } from 'dayjs';
 import {
     callFetchAdminStats,
     callFetchAllSavedJobs,
@@ -26,13 +26,14 @@ import {
     callFetchOrders,
     callFetchResume,
     callFetchReviews,
+    callFetchRevenue,
     callFetchSubscriber,
     callFetchUser,
 } from '@/config/api';
 import { ALL_PERMISSIONS } from '@/config/permissions';
 import { ORDER_STATUS, RESUME_STATUS, formatVnd, openJobsFilter } from '@/config/utils';
 import { useAppSelector } from '@/redux/hooks';
-import { IAdminOrder, IAdminStats, IReview } from '@/types/backend';
+import { IAdminOrder, IAdminStats, IReview, IRevenueStats } from '@/types/backend';
 import s from '@/styles/admin.module.scss';
 
 interface RecentResume {
@@ -56,37 +57,122 @@ interface Stat {
 const LATEST = 'page=1&size=5&sort=createdAt,desc';
 const compactVnd = (value: number) =>
     value >= 1e6 ? `${+(value / 1e6).toFixed(1)}tr` : value >= 1e3 ? `${Math.round(value / 1e3)}k` : String(value);
-const monthLabel = (month: string) => `T${Number(month.slice(5))}`;
+// YYYY-MM-DD -> 7/12, YYYY-MM -> T12 (T12/25 when the chart spans more than a year)
+const periodLabel = (period: string, withYear: boolean) =>
+    period.length > 7
+        ? `${Number(period.slice(8))}/${Number(period.slice(5, 7))}`
+        : `T${Number(period.slice(5))}${withYear ? `/${period.slice(2, 4)}` : ''}`;
 
 const Bars = ({
-    months,
+    periods,
     values,
     format,
 }: {
-    months: string[];
+    periods: string[];
     values: number[];
     format: (value: number) => string;
 }) => {
     const max = Math.max(...values, 1);
+    // past 12 bars there is no room for every value and label: values move to the tooltip, about 8 labels stay
+    const dense = periods.length > 12;
+    const step = Math.ceil(periods.length / 8);
+    const label = (period: string) => periodLabel(period, dense);
     return (
         <div
             className={s.bars}
+            style={{ gridTemplateColumns: `repeat(${periods.length}, minmax(0, 1fr))`, gap: dense ? 2 : undefined }}
             role="img"
-            aria-label={months.map((month, i) => `${monthLabel(month)}: ${format(values[i])}`).join(', ')}
+            aria-label={periods.map((period, i) => `${label(period)}: ${format(values[i])}`).join(', ')}
         >
-            {months.map((month, i) => (
-                <div key={month} className={s.bar} title={`${monthLabel(month)}: ${format(values[i])}`}>
-                    <span className={s.barValue}>{values[i] ? format(values[i]) : ''}</span>
+            {periods.map((period, i) => (
+                <div key={period} className={s.bar} title={`${label(period)}: ${format(values[i])}`}>
+                    <span className={s.barValue}>{values[i] && !dense ? format(values[i]) : ''}</span>
                     <span className={s.barTrack}>
                         <span
                             className={s.barFill}
                             style={{ height: `${values[i] ? Math.max((values[i] / max) * 100, 4) : 0}%` }}
                         />
                     </span>
-                    <span className={s.barLabel}>{monthLabel(month)}</span>
+                    <span className={s.barLabel}>{!dense || i % step === 0 ? label(period) : ''}</span>
                 </div>
             ))}
         </div>
+    );
+};
+
+const RevenuePanel = () => {
+    const today = dayjs();
+    const [range, setRange] = useState<[Dayjs, Dayjs]>([today.subtract(5, 'month').startOf('month'), today]);
+    // undefined while loading, a string when the request failed
+    const [revenue, setRevenue] = useState<IRevenueStats | string>();
+
+    useEffect(() => {
+        let ignore = false;
+        setRevenue(undefined);
+        const load = async () => {
+            const res = await callFetchRevenue(range[0].format('YYYY-MM-DD'), range[1].format('YYYY-MM-DD')).catch(
+                () => undefined,
+            );
+            if (!ignore) setRevenue(res?.data ?? res?.message ?? 'Không tải được doanh thu.');
+        };
+        load();
+        return () => {
+            ignore = true;
+        };
+    }, [range]);
+
+    return (
+        <section className={s.panel}>
+            <header>
+                <h2>Doanh thu</h2>
+                <DatePicker.RangePicker
+                    size="small"
+                    value={range}
+                    format="DD/MM/YYYY"
+                    allowClear={false}
+                    disabledDate={day => day.isAfter(today, 'day')}
+                    presets={[
+                        { label: '7 ngày qua', value: [today.subtract(6, 'day'), today] },
+                        { label: '30 ngày qua', value: [today.subtract(29, 'day'), today] },
+                        { label: '6 tháng', value: [today.subtract(5, 'month').startOf('month'), today] },
+                        { label: 'Năm nay', value: [today.startOf('year'), today] },
+                    ]}
+                    onChange={value => value?.[0] && value[1] && setRange([value[0], value[1]])}
+                    aria-label="Khoảng thời gian"
+                />
+            </header>
+            {typeof revenue === 'string' ? (
+                <Empty description={revenue} />
+            ) : !revenue ? (
+                <Skeleton active paragraph={{ rows: 5 }} />
+            ) : (
+                <>
+                    <p className={s.chartTitle}>
+                        {formatVnd(revenue.total)} từ {revenue.paidOrders} đơn đã thanh toán
+                    </p>
+                    <Bars
+                        periods={revenue.points.map(p => p.period)}
+                        values={revenue.points.map(p => p.revenue)}
+                        format={compactVnd}
+                    />
+                    <ul>
+                        {revenue.byPlan.map(plan => (
+                            <li key={plan.plan}>
+                                <div>
+                                    <strong>
+                                        {plan.plan.startsWith('JOB_') || plan.plan === 'TALENT_30'
+                                            ? plan.label
+                                            : `Gói ${plan.label}`}
+                                    </strong>
+                                    <span>{plan.orders} lượt mua</span>
+                                </div>
+                                <strong>{formatVnd(plan.amount)}</strong>
+                            </li>
+                        ))}
+                    </ul>
+                </>
+            )}
+        </section>
     );
 };
 
@@ -106,6 +192,7 @@ const DashboardPage = () => {
     const canSubscribers = can(ALL_PERMISSIONS.SUBSCRIBERS.GET_PAGINATE);
     const canApprove = can(ALL_PERMISSIONS.COMPANIES.APPROVE);
     const canStats = can(ALL_PERMISSIONS.STATS.GET);
+    const canRevenue = can(ALL_PERMISSIONS.STATS.REVENUE);
     const canOrders = can(ALL_PERMISSIONS.ORDERS.GET_PAGINATE);
     const companyId = user.company?.id;
     const ofCompany = companyId ? ` and company.id : ${companyId}` : '';
@@ -338,34 +425,9 @@ const DashboardPage = () => {
             </div>
 
             <div className={s.panels}>
+                {canRevenue && <RevenuePanel />}
                 {overview && (
                     <>
-                        <section className={s.panel}>
-                            <header>
-                                <h2>Doanh thu 6 tháng</h2>
-                                <span className={s.panelNote}>{formatVnd(overview.revenue.total)} tổng</span>
-                            </header>
-                            <Bars
-                                months={overview.months.map(m => m.month)}
-                                values={overview.months.map(m => m.revenue)}
-                                format={compactVnd}
-                            />
-                            <ul>
-                                {overview.revenue.byPlan.map(plan => (
-                                    <li key={plan.plan}>
-                                        <div>
-                                            <strong>
-                                                {plan.plan.startsWith('JOB_') || plan.plan === 'TALENT_30'
-                                                    ? plan.label
-                                                    : `Gói ${plan.label}`}
-                                            </strong>
-                                            <span>{plan.orders} lượt mua</span>
-                                        </div>
-                                        <strong>{formatVnd(plan.amount)}</strong>
-                                    </li>
-                                ))}
-                            </ul>
-                        </section>
                         <section className={s.panel}>
                             <header>
                                 <h2>Người dùng và hồ sơ mới</h2>
@@ -400,13 +462,13 @@ const DashboardPage = () => {
                             })()}
                             <p className={s.chartTitle}>Đăng ký mới</p>
                             <Bars
-                                months={overview.months.map(m => m.month)}
+                                periods={overview.months.map(m => m.month)}
                                 values={overview.months.map(m => m.signups)}
                                 format={String}
                             />
                             <p className={s.chartTitle}>Hồ sơ ứng tuyển</p>
                             <Bars
-                                months={overview.months.map(m => m.month)}
+                                periods={overview.months.map(m => m.month)}
                                 values={overview.months.map(m => m.applications)}
                                 format={String}
                             />

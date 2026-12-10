@@ -12,6 +12,8 @@ import { AssetImage, Sparkle, StatePanel } from '@/components/client/decor';
 import { ASSETS } from '@/config/assets';
 import ui from '@/styles/client.module.scss';
 import d from '@/styles/discovery.module.scss';
+import { scrollToElement } from '@/components/client/smooth-scroll';
+import { useBatchReveal, useWordReveal } from '@/components/client/motion';
 
 const PAGE_SIZE = 9;
 
@@ -22,6 +24,7 @@ const ClientCompanyPage = () => {
     const page = Math.max(1, Number(params.get('page')) || 1);
     const [keyword, setKeyword] = useState(q);
     const listTop = useRef<HTMLDivElement>(null);
+    const gridRef = useRef<HTMLDivElement>(null);
     useEffect(() => setKeyword(q), [q]);
 
     const companies = useRequest(() => {
@@ -35,6 +38,8 @@ const ClientCompanyPage = () => {
         return callFetchCompany(query.toString());
     }, [q, page]);
     const total = companies.data?.meta.total ?? 0;
+    useWordReveal();
+    useBatchReveal(gridRef, ':scope > div', [companies.data]);
 
     const submit = (event: FormEvent) => {
         event.preventDefault();
@@ -49,7 +54,7 @@ const ClientCompanyPage = () => {
                 <AssetImage asset={ASSETS.explorerLeft} className={d.heroIllustrationLeft} />
                 <AssetImage asset={ASSETS.explorerRight} className={d.heroIllustrationRight} />
                 <div className={ui.container}>
-                    <h1 id="companies-title" className="enter">
+                    <h1 id="companies-title" data-words>
                         Khám phá <span>nhà tuyển dụng</span>
                     </h1>
                     <p className="enter" style={{ '--i': 1 } as CSSProperties}>
@@ -124,9 +129,9 @@ const ClientCompanyPage = () => {
                         }
                     />
                 ) : (
-                    <div className={d.companyGrid}>
-                        {companies.data?.result.map((company, index) => (
-                            <div key={company.id} className="reveal" style={{ '--i': index % 3 } as CSSProperties}>
+                    <div className={d.companyGrid} ref={gridRef}>
+                        {companies.data?.result.map(company => (
+                            <div key={company.id}>
                                 <CompanyCard company={company} />
                             </div>
                         ))}
@@ -142,7 +147,7 @@ const ClientCompanyPage = () => {
                         showSizeChanger={false}
                         onChange={next => {
                             setParams(q ? { q, page: String(next) } : { page: String(next) });
-                            listTop.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                            if (listTop.current) scrollToElement(listTop.current);
                         }}
                         itemRender={pageItemRender}
                     />

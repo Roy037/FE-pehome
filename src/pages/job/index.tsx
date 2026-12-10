@@ -23,6 +23,8 @@ import { AssetImage, Sparkle, StatePanel } from '@/components/client/decor';
 import { ASSETS } from '@/config/assets';
 import ui from '@/styles/client.module.scss';
 import d from '@/styles/discovery.module.scss';
+import { scrollToElement } from '@/components/client/smooth-scroll';
+import { useBatchReveal, useWordReveal } from '@/components/client/motion';
 
 const PAGE_SIZE = 8;
 const SORTS = [
@@ -51,6 +53,7 @@ const ClientJobPage = () => {
     const [drawerOpen, setDrawerOpen] = useState(false);
     const [showAllSkills, setShowAllSkills] = useState(false);
     const listTop = useRef<HTMLDivElement>(null);
+    const listRef = useRef<HTMLDivElement>(null);
     useEffect(() => setKeyword(q), [q]);
 
     const selected = {
@@ -124,6 +127,8 @@ const ClientJobPage = () => {
         value: String(skill.id),
     }));
     const total = jobs.data?.meta.total ?? 0;
+    useWordReveal([Boolean(allJobs.data)]);
+    useBatchReveal(listRef, 'article', [jobs.data]);
 
     const filters = (
         <div className={d.filters}>
@@ -208,7 +213,8 @@ const ClientJobPage = () => {
                 <AssetImage asset={ASSETS.explorerLeft} className={d.heroIllustrationLeft} />
                 <AssetImage asset={ASSETS.explorerRight} className={d.heroIllustrationRight} />
                 <div className={ui.container}>
-                    <h1 id="jobs-title" className="enter">
+                    {/* keyed: the split words are replaced, not patched, when the count arrives */}
+                    <h1 id="jobs-title" key={allJobs.data ? 'count' : 'title'} data-words>
                         {allJobs.data ? (
                             <>
                                 <span>{allJobs.data.meta.total.toLocaleString('vi-VN')}</span> việc làm đang tuyển
@@ -316,9 +322,9 @@ const ClientJobPage = () => {
                             }
                         />
                     ) : (
-                        <div className={ui.jobList}>
-                            {jobs.data?.result.map((job, index) => (
-                                <JobRow key={job.id} job={job} index={index} />
+                        <div className={ui.jobList} ref={listRef}>
+                            {jobs.data?.result.map(job => (
+                                <JobRow key={job.id} job={job} />
                             ))}
                         </div>
                     )}
@@ -333,7 +339,7 @@ const ClientJobPage = () => {
                         showSizeChanger={false}
                         onChange={next => {
                             update('page', String(next));
-                            listTop.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                            if (listTop.current) scrollToElement(listTop.current);
                         }}
                         itemRender={pageItemRender}
                     />

@@ -7,7 +7,7 @@ import { callCheckApplied, callCreateResume, callFetchMyProfile, callUploadSingl
 import { useAppSelector } from '@/redux/hooks';
 import { isCloudLink, CV_ACCEPT, CV_HINT, isCvFile } from '@/config/utils';
 import { IJob } from '@/types/backend';
-import { useAccountModal } from './manage.account';
+import { useOpenAccount } from '../account.tabs';
 import { errorText, useAuthModal } from '../auth';
 import CompanyLogo from '../card/company-logo';
 import CvViewerModal from '../cv-viewer';
@@ -35,7 +35,7 @@ const formatSize = (bytes: number) =>
 const ApplyModal = ({ isModalOpen, setIsModalOpen, jobDetail, onApplied }: IProps) => {
     const isAuthenticated = useAppSelector(state => state.account.isAuthenticated);
     const user = useAppSelector(state => state.account.user);
-    const openAccount = useAccountModal();
+    const openAccount = useOpenAccount();
     const openAuth = useAuthModal();
     const [urlCV, setUrlCV] = useState('');
     const [savedCv, setSavedCv] = useState<{ url: string; name: string } | null>(null);

@@ -159,7 +159,16 @@ export interface IResume {
     companyName?: string;
     applicantPlan?: PlanCode | null;
     user?: { id: string; name: string };
-    job?: { id: string; name: string };
+    job?: {
+        id: string;
+        name: string;
+        location?: string;
+        salary?: number;
+        salaryMax?: number | null;
+        workMode?: string | null;
+        companyLogo?: string | null;
+        skills?: string[];
+    };
     companyId:
         | string
         | {
@@ -233,11 +242,17 @@ export interface ICompanyReviews {
     result: IReview[];
 }
 
+export type AlertFrequency = 'DAILY' | 'EVERY_3_DAYS' | 'WEEKLY';
 export interface ISubscribers {
     id?: string;
     name?: string;
     email?: string;
     skills: ISkill[];
+    location?: string | null;
+    workModes?: string[];
+    minSalary?: number | null;
+    frequency?: AlertFrequency;
+    lastSentAt?: string | null;
     createdBy?: string;
     isDeleted?: boolean;
     deletedAt?: boolean | null;
@@ -431,4 +446,10 @@ export interface IProfile {
     references: IProfileReference[];
     cvs: IProfileCv[];
     updatedAt?: string | null;
+}
+
+export interface IJobAlertSend {
+    id: string;
+    sentAt: string;
+    jobCount: number;
 }

@@ -9,7 +9,7 @@ import {
     useEffect,
     useState,
 } from 'react';
-import { Button, Form, Input, InputNumber, Modal, Select, Skeleton, message, notification } from 'antd';
+import { Button, Form, Input, InputNumber, Modal, Select, Skeleton, message } from 'antd';
 import { ArrowLeftOutlined, CheckOutlined, FileDoneOutlined, MailOutlined, StarFilled } from '@ant-design/icons';
 import { BookmarkSimple as PiBookmarkSimple } from '@phosphor-icons/react';
 import { Link, LinkProps, useLocation, useNavigate } from 'react-router-dom';
@@ -60,22 +60,14 @@ const highlights = [
 export const errorText = (res: { message?: string | string[] } | undefined, fallback: string) =>
     (Array.isArray(res?.message) ? res?.message[0] : res?.message) || fallback;
 export const notifyOffline = () =>
-    notification.error({
-        message: 'Không thể kết nối',
-        description: 'Vui lòng kiểm tra kết nối mạng và thử lại.',
-        duration: 5,
-    });
+    message.error({ content: 'Vui lòng kiểm tra kết nối mạng và thử lại.', key: 'Không thể kết nối', duration: 5 });
 
 export const useSignIn = () => {
     const dispatch = useAppDispatch();
     return async (username: string, password: string) => {
         const res = await callLogin(username, password);
         if (!res?.data) {
-            notification.error({
-                message: 'Chưa thể đăng nhập',
-                description: errorText(res, 'Vui lòng kiểm tra email và mật khẩu của bạn.'),
-                duration: 5,
-            });
+            message.error({ content: errorText(res, 'Vui lòng kiểm tra email và mật khẩu của bạn.'), key: 'Chưa thể đăng nhập', duration: 5 });
             return null;
         }
         localStorage.setItem('access_token', res.data.access_token);
@@ -223,11 +215,7 @@ const ForgotForm = ({ prefill, onSwitch }: FormProps) => {
             const res = await callForgotPassword(email.trim());
             if (+(res?.statusCode ?? 0) === 200) setSentTo(email.trim());
             else
-                notification.error({
-                    message: 'Chưa thể gửi liên kết',
-                    description: errorText(res, 'Vui lòng kiểm tra email và thử lại.'),
-                    duration: 5,
-                });
+                message.error({ content: errorText(res, 'Vui lòng kiểm tra email và thử lại.'), key: 'Chưa thể gửi liên kết', duration: 5 });
         } catch {
             notifyOffline();
         } finally {
@@ -313,11 +301,7 @@ const RegisterForm = ({ prefill, onSwitch, onSuccess }: FormProps) => {
         try {
             const res = await callRegister(name.trim(), email, password, age, gender);
             if (!res?.data?.id) {
-                notification.error({
-                    message: 'Chưa thể tạo tài khoản',
-                    description: errorText(res, 'Vui lòng kiểm tra thông tin và thử lại.'),
-                    duration: 5,
-                });
+                message.error({ content: errorText(res, 'Vui lòng kiểm tra thông tin và thử lại.'), key: 'Chưa thể tạo tài khoản', duration: 5 });
             } else if (await signIn(email, password)) {
                 message.success('Tạo tài khoản thành công!');
                 onSuccess?.();

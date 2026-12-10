@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Button, Checkbox, Form, Input, message, notification } from 'antd';
+import { Button, Checkbox, Form, Input, message } from 'antd';
 import {
     ArrowLeftOutlined,
     BankOutlined,
@@ -157,11 +157,7 @@ const RegisterForm = ({ onSwitch }: Pick<FormProps, 'onSwitch'>) => {
             });
             if (res?.data?.id) setSentFor(values.companyName.trim());
             else
-                notification.error({
-                    message: 'Chưa thể đăng ký',
-                    description: errorText(res, 'Vui lòng kiểm tra thông tin và thử lại.'),
-                    duration: 5,
-                });
+                message.error({ content: errorText(res, 'Vui lòng kiểm tra thông tin và thử lại.'), key: 'Chưa thể đăng ký', duration: 5 });
         } catch {
             notifyOffline();
         } finally {

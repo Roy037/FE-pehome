@@ -3,7 +3,7 @@ import { Mutex } from 'async-mutex';
 import axiosClient from 'axios';
 import { store } from '@/redux/store';
 import { setLogoutAction, setRefreshTokenAction } from '@/redux/slice/accountSlide';
-import { notification } from 'antd';
+import { message } from 'antd';
 interface AccessTokenResponse {
     access_token: string;
 }
@@ -88,10 +88,7 @@ instance.interceptors.response.use(
             !(error.response.data instanceof Blob) &&
             !publicAuthPaths.includes(error.config?.url)
         ) {
-            notification.error({
-                message: error?.response?.data?.message ?? '',
-                description: error?.response?.data?.error ?? '',
-            });
+            message.error({ content: error?.response?.data?.message || 'Bạn không có quyền làm việc này.', key: 'forbidden', duration: 4 });
         }
 
         return error?.response?.data ?? Promise.reject(error);

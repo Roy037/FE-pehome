@@ -41,11 +41,13 @@ import Carousel from '@/components/client/carousel';
 import Coverflow from '@/components/client/coverflow';
 import CompanyLogo from '@/components/client/card/company-logo';
 import { JobCard } from '@/components/client/card/job.card';
-import { JobByEmail, useAccountModal } from '@/components/client/modal/manage.account';
+import { JobByEmail, useOpenAccount } from '@/components/client/account.tabs';
 import { AuthLink, useAuthClick, useAuthModal } from '@/components/client/auth';
 import { AssetImage, RotatingBadge, Sparkle, StatePanel } from '@/components/client/decor';
 import { ASSETS } from '@/config/assets';
-import { useReducedMotion } from '@/config/motion';
+import { reducedMotion, useReducedMotion } from '@/config/motion';
+import { GLIDE, gsap, ScrollTrigger, SplitText, useGSAP } from '@/config/gsap';
+import { headerHeight, magnet, TextRotate, useVelocityTrack, useWordReveal } from '@/components/client/motion';
 import { SparkleField, usePointerDepth } from '@/components/client/hero-effects';
 import ui from '@/styles/client.module.scss';
 import s from '@/styles/home.module.scss';
@@ -179,16 +181,23 @@ const steps = [
     { title: 'Bắt đầu làm việc', icon: <PiBriefcase weight="bold" />, to: '/job' },
 ];
 
+// the rotating word in the hero title; each one matches a filter on the job list
+const heroWords = ['cuộc sống', 'kỹ năng', 'thành phố', 'thời gian'];
+
+// pinned scenes need room for the layout they pin
+const SCENE_MEDIA = '(min-width: 861px)';
+
 const careerRoad =
     'M-30 155 C65 155 65 45 150 45 C225 45 285 100 300 150 C315 205 350 255 450 255 C545 255 585 205 600 150 C615 95 660 45 750 45 C840 45 885 95 900 150 C915 205 955 255 1050 255 C1145 255 1135 155 1230 155';
-const startCareerFlight = (node: SVGElement | null) => (node as SVGAnimationElement | null)?.beginElement();
 
-const Marquee = ({ items, variant }: { items: string[]; variant: string }) => {
+const Marquee = ({ items, variant, loopSeconds }: { items: string[]; variant: string; loopSeconds: number }) => {
+    const trackRef = useRef<HTMLDivElement>(null);
     const unit = items.length ? Array.from({ length: Math.ceil(10 / items.length) }, () => items).flat() : [];
+    useVelocityTrack(trackRef, loopSeconds, [unit.length]);
     if (!unit.length) return null;
     return (
         <div className={`${s.band} ${variant}`} aria-hidden="true">
-            <div className={s.bandTrack}>
+            <div ref={trackRef} className={s.bandTrack}>
                 {[...unit, ...unit].map((item, index) => (
                     <span key={index}>
                         {item}
@@ -233,7 +242,7 @@ const HeroFloatCard = ({ job, className }: { job: IJob; className: string }) => 
 
 const HomePage = () => {
     const navigate = useNavigate();
-    const openAccount = useAccountModal();
+    const openAccount = useOpenAccount();
     const registerClick = useAuthClick('register');
     const isAuthenticated = useAppSelector(state => state.account.isAuthenticated);
     const [keyword, setKeyword] = useState('');
@@ -244,26 +253,10 @@ const HomePage = () => {
     const [guide, setGuide] = useState(0);
     const metricsRef = useRef<HTMLElement>(null);
     const [metricsVisible, setMetricsVisible] = useState(false);
+    const pathSectionRef = useRef<HTMLElement>(null);
     const pathRef = useRef<HTMLDivElement>(null);
-    const [pathVisible, setPathVisible] = useState(false);
     const testimonialsRef = useRef<HTMLElement>(null);
     const [testimonialsIn, setTestimonialsIn] = useState(false);
-
-    useEffect(() => {
-        const path = pathRef.current;
-        if (!path) return;
-        const observer = new IntersectionObserver(
-            ([entry]) => {
-                if (entry.isIntersecting) {
-                    setPathVisible(true);
-                    observer.disconnect();
-                }
-            },
-            { threshold: 0.35 },
-        );
-        observer.observe(path);
-        return () => observer.disconnect();
-    }, []);
 
     useEffect(() => {
         const section = testimonialsRef.current;
@@ -300,6 +293,155 @@ const HomePage = () => {
         observer.observe(section);
         return () => observer.disconnect();
     }, []);
+
+    useWordReveal();
+
+    // Opening: the title rises word by word and the rotating word drops in after the lead.
+    useGSAP(
+        () => {
+            const title = heroRef.current?.querySelector<HTMLElement>('[data-hero-title]');
+            if (!title || reducedMotion()) return;
+            const [lead, tail] = title.querySelectorAll<HTMLElement>('[data-split]');
+            const words = (el: HTMLElement) =>
+                SplitText.create(el, { type: 'words', mask: 'words', wordsClass: 'split-word' }).words;
+            gsap.timeline({ defaults: { ease: GLIDE, duration: 1.1 }, delay: 0.1 })
+                .from(words(lead), { yPercent: 120, stagger: 0.06 })
+                .from(title.querySelectorAll('em > span > span > span'), { yPercent: 130, stagger: 0.025 }, 0.3)
+                .from(words(tail), { yPercent: 120, stagger: 0.06 }, 0.5);
+        },
+        { scope: heroRef },
+    );
+
+    // Scroll scene: as the hero scrolls away its layers drift apart and a paper plane takes off from
+    // the search button. No pin here: the journey below is the one held scene.
+    useGSAP(
+        () => {
+            const hero = heroRef.current;
+            if (!hero || reducedMotion()) return;
+            const badge = hero.querySelector<HTMLElement>('[data-depth="badge"] > a');
+            const stopMagnet = badge ? magnet(badge, { reach: 40, strength: 0.35 }) : undefined;
+            gsap.matchMedia().add(SCENE_MEDIA, () => {
+                const trail = hero.querySelector<SVGPathElement>('[data-trail]')!;
+                const reveal = hero.querySelector<SVGPathElement>('[data-trail-reveal]')!;
+                const plane = hero.querySelector<SVGGElement>('[data-plane]')!;
+                const button = hero.querySelector<HTMLElement>('form button[type="submit"]')!;
+                const route = () => {
+                    const box = hero.getBoundingClientRect();
+                    const start = button.getBoundingClientRect();
+                    const x = start.right - box.left - 28;
+                    const y = start.top - box.top + start.height / 2;
+                    const d = `M${x} ${y} C${x + 70} ${y - 6} ${x + 110} ${y - 90} ${x + 210} ${y - 160} S${box.width - 160} -10 ${box.width + 80} -100`;
+                    trail.setAttribute('d', d);
+                    reveal.setAttribute('d', d);
+                };
+                route();
+                ScrollTrigger.addEventListener('refreshInit', route);
+                const depth = (name: string) => hero.querySelector(`[data-depth="${name}"]`);
+                gsap.timeline({
+                    defaults: { ease: 'none' },
+                    scrollTrigger: {
+                        trigger: hero,
+                        start: () => `top ${headerHeight()}px`,
+                        end: 'bottom top',
+                        scrub: 0.6,
+                        invalidateOnRefresh: true,
+                    },
+                })
+                    .to(depth('circle'), { scale: 1.28, autoAlpha: 0.45 }, 0)
+                    .to(depth('person'), { y: -34, scale: 1.03 }, 0)
+                    .to(depth('top'), { x: -110, y: -70, rotate: -7 }, 0)
+                    .to(depth('bottom'), { x: 90, y: 60, rotate: 5 }, 0)
+                    .to(depth('badge'), { x: 40, y: 120, rotate: -20 }, 0)
+                    .fromTo(plane, { autoAlpha: 0, transformOrigin: '50% 50%' }, { autoAlpha: 1, duration: 0.05 }, 0.02)
+                    .to(plane, { motionPath: { path: trail, autoRotate: true }, duration: 0.9 }, 0.02)
+                    .fromTo(reveal, { strokeDashoffset: 1 }, { strokeDashoffset: 0, autoRound: false, duration: 0.9 }, 0.02)
+                    .to(trail, { autoAlpha: 0, duration: 0.14 }, 0.86);
+                return () => ScrollTrigger.removeEventListener('refreshInit', route);
+            });
+            return stopMagnet;
+        },
+        { scope: heroRef },
+    );
+
+    // Journey: the section holds while the plane flies the road and each stop lights up as it lands.
+    useGSAP(
+        () => {
+            const section = pathSectionRef.current;
+            const path = pathRef.current;
+            if (!section || !path || reducedMotion()) return;
+            const mm = gsap.matchMedia();
+            mm.add(SCENE_MEDIA, () => {
+                const road = path.querySelector<SVGPathElement>(`.${s.roadSurface}`)!;
+                const total = road.getTotalLength();
+                // share of the road flown once the plane is above x (the road runs left to right)
+                const flownAt = (x: number) => {
+                    let low = 0;
+                    let high = total;
+                    for (let i = 0; i < 20; i++) {
+                        const mid = (low + high) / 2;
+                        if (road.getPointAtLength(mid).x < x) low = mid;
+                        else high = mid;
+                    }
+                    return low / total;
+                };
+                const plane = path.querySelector(`.${s.pathPlane}`);
+                const tl = gsap
+                    .timeline({
+                        defaults: { ease: 'none' },
+                        scrollTrigger: {
+                            trigger: section,
+                            // centre the section in the space under the header, never hiding its top
+                            start: () => {
+                                const free = window.innerHeight - headerHeight() - section.offsetHeight;
+                                return `top ${headerHeight() + Math.max(free / 2, -40)}px`;
+                            },
+                            end: '+=140%',
+                            pin: true,
+                            scrub: 0.6,
+                        },
+                    })
+                    .fromTo(
+                        `.${s.roadReveal}`,
+                        { strokeDashoffset: 1 },
+                        // the road is 1 unit long (pathLength): keep the in-between values unrounded
+                        { strokeDashoffset: 0, autoRound: false, duration: 1 },
+                        0,
+                    )
+                    .fromTo(plane, { autoAlpha: 0, transformOrigin: '50% 50%' }, { autoAlpha: 1, duration: 0.03 }, 0)
+                    .to(plane, { motionPath: { path: road, autoRotate: true }, duration: 1 }, 0)
+                    .to(plane, { autoAlpha: 0, duration: 0.03 }, 0.97);
+                gsap.utils.toArray<HTMLElement>('li', path).forEach((stop, index) => {
+                    const number = stop.querySelector<HTMLElement>(`.${s.stepNumber}`)!;
+                    const body = stop.querySelector(`.${s.stepBody}`);
+                    const lit = getComputedStyle(number).backgroundColor;
+                    // the stops sit on the road at x = 150, 450, 750 and 1050
+                    const at = flownAt(150 + index * 300);
+                    tl.fromTo(
+                        number,
+                        { xPercent: -50, yPercent: -50, x: 0, y: 0, scale: 0.62, backgroundColor: '#fff' },
+                        { scale: 1, backgroundColor: lit, duration: 0.06, ease: 'back.out(3)' },
+                        at - 0.03,
+                    ).fromTo(
+                        body,
+                        { xPercent: -50, x: 0, y: 18, autoAlpha: 0.4 },
+                        { y: 0, autoAlpha: 1, duration: 0.08, ease: 'power2.out' },
+                        at,
+                    );
+                });
+            });
+            // the stacked mobile layout keeps its CSS drawing, started on the way in
+            mm.add('(max-width: 860px)', () => {
+                ScrollTrigger.create({
+                    trigger: path,
+                    start: 'top 70%',
+                    once: true,
+                    onEnter: () => path.classList.add(s.pathStarted),
+                });
+                return () => path.classList.remove(s.pathStarted);
+            });
+        },
+        { scope: pathSectionRef },
+    );
 
     const jobs = useRequest(
         () =>
@@ -380,10 +522,30 @@ const HomePage = () => {
                 <SparkleField containerRef={heroRef} />
                 <Sparkle className={s.sparkleHero1} emit />
                 <Sparkle className={s.sparkleHero2} />
+                <svg className={s.heroFlight} aria-hidden="true">
+                    <defs>
+                        <mask id="hero-trail-reveal" maskUnits="userSpaceOnUse" x="-500" y="-500" width="4000" height="3000">
+                            <path className={s.heroTrailReveal} data-trail-reveal pathLength={1} />
+                        </mask>
+                    </defs>
+                    <path className={s.heroTrail} data-trail mask="url(#hero-trail-reveal)" />
+                    <g className={s.heroPlane} data-plane>
+                        <image href="/favicon.svg" x="-24" y="-24" width="48" height="48" transform="rotate(90)" />
+                    </g>
+                </svg>
                 <div className={`${ui.container} ${s.heroGrid}`}>
                     <div className={s.heroCopy}>
-                        <h1 id="hero-title" className="enter" style={{ '--i': 1 } as CSSProperties}>
-                            Tìm công việc hợp với <em>cuộc sống</em> của bạn
+                        <h1 id="hero-title">
+                            <span className="sr-only">Tìm công việc hợp với cuộc sống của bạn</span>
+                            <span aria-hidden="true" data-hero-title>
+                                <span data-split>Tìm công việc hợp với</span>{' '}
+                                <span className={s.heroRotate}>
+                                    <em>
+                                        <TextRotate words={heroWords} />
+                                    </em>{' '}
+                                    <span data-split>của bạn</span>
+                                </span>
+                            </span>
                         </h1>
                         <p className="enter" style={{ '--i': 2 } as CSSProperties}>
                             Kết nối với những nhà tuyển dụng phù hợp. Khám phá cơ hội theo kỹ năng, địa điểm và mức
@@ -448,34 +610,49 @@ const HomePage = () => {
                         )}
                     </div>
                     <div className={s.heroVisual}>
-                        <span className={s.heroCircle} aria-hidden="true" />
-                        <div className={`${s.heroPerson} enter`} style={{ '--i': 1 } as CSSProperties}>
-                            <AssetImage
-                                asset={ASSETS.hero}
-                                alt="Một người trẻ tự tin bắt đầu hành trình sự nghiệp mới"
-                                width="886"
-                                height="1080"
+                        {/* each layer sits in its own wrapper so the scroll scene can move it apart */}
+                        <div className={s.depth} data-depth="circle">
+                            <span className={s.heroCircle} aria-hidden="true" />
+                        </div>
+                        <div className={s.depth} data-depth="person">
+                            <div className={`${s.heroPerson} enter`} style={{ '--i': 1 } as CSSProperties}>
+                                <AssetImage
+                                    asset={ASSETS.hero}
+                                    alt="Một người trẻ tự tin bắt đầu hành trình sự nghiệp mới"
+                                    width="886"
+                                    height="1080"
+                                />
+                            </div>
+                        </div>
+                        <div className={s.depth} data-depth="top">
+                            {heroJobs[0] && <HeroFloatCard job={heroJobs[0]} className={s.floatTop} />}
+                        </div>
+                        <div className={s.depth} data-depth="bottom">
+                            {heroJobs[1] && (
+                                <HeroFloatCard job={heroJobs[1]} className={`${s.floatBottom} ${s.floatGlass}`} />
+                            )}
+                        </div>
+                        <div className={s.depth} data-depth="badge">
+                            <RotatingBadge
+                                glass
+                                text="Bắt đầu ngay ✦ Bắt đầu ngay ✦ "
+                                to={isAuthenticated ? '/job' : '/register'}
+                                onClick={isAuthenticated ? undefined : registerClick}
+                                label="Bắt đầu tìm việc"
+                                className={s.heroBadge}
                             />
                         </div>
-                        {heroJobs[0] && <HeroFloatCard job={heroJobs[0]} className={s.floatTop} />}
-                        {heroJobs[1] && (
-                            <HeroFloatCard job={heroJobs[1]} className={`${s.floatBottom} ${s.floatGlass}`} />
-                        )}
-                        <RotatingBadge
-                            glass
-                            text="Bắt đầu ngay ✦ Bắt đầu ngay ✦ "
-                            to={isAuthenticated ? '/job' : '/register'}
-                            onClick={isAuthenticated ? undefined : registerClick}
-                            label="Bắt đầu tìm việc"
-                            className={s.heroBadge}
-                        />
                     </div>
                 </div>
             </section>
 
             <div className={s.bands}>
-                <Marquee items={(skills.data?.result ?? []).map(skill => skill.name ?? '')} variant={s.bandBack} />
-                <Marquee items={companyList.map(company => company.name ?? '')} variant={s.bandFront} />
+                <Marquee
+                    items={(skills.data?.result ?? []).map(skill => skill.name ?? '')}
+                    variant={s.bandBack}
+                    loopSeconds={-45}
+                />
+                <Marquee items={companyList.map(company => company.name ?? '')} variant={s.bandFront} loopSeconds={32} />
             </div>
 
             {companyList.length > 0 && (
@@ -507,9 +684,9 @@ const HomePage = () => {
             )}
 
             <section className={`${ui.container} ${s.section}`} aria-labelledby="category-title">
-                <div className={`${ui.sectionHead} reveal`}>
+                <div className={ui.sectionHead}>
                     <span className={ui.eyebrow}>Danh mục</span>
-                    <h2 id="category-title">Khám phá việc làm theo danh mục</h2>
+                    <h2 id="category-title" data-words>Khám phá việc làm theo danh mục</h2>
                     <p>Chọn kỹ năng bạn thế mạnh để xem những vị trí phù hợp nhất.</p>
                 </div>
                 {skills.loading || jobs.loading ? (
@@ -555,9 +732,9 @@ const HomePage = () => {
             </div>
 
             <section className={`${ui.container} ${s.section}`} aria-labelledby="featured-title">
-                <div className={`${ui.sectionHead} reveal`}>
+                <div className={ui.sectionHead}>
                     <span className={ui.eyebrow}>Việc làm mới</span>
-                    <h2 id="featured-title">Việc làm nổi bật mới nhất</h2>
+                    <h2 id="featured-title" data-words>Việc làm nổi bật mới nhất</h2>
                     <p>Những vị trí vừa được nhà tuyển dụng đăng tải trên jobhunters.</p>
                 </div>
                 {jobs.loading ? (
@@ -596,7 +773,7 @@ const HomePage = () => {
             </section>
 
             <section ref={metricsRef} className={s.metrics} aria-labelledby="metrics-title">
-                <h2 id="metrics-title">Những con số biết nói</h2>
+                <h2 id="metrics-title" data-words>Những con số biết nói</h2>
                 <dl>
                     {stats.map(stat => (
                         <div key={stat.label}>
@@ -623,10 +800,10 @@ const HomePage = () => {
             </section>
 
             <section className={`${ui.container} ${s.section}`} aria-labelledby="features-title">
-                <div className={`${s.featuresHead} reveal`}>
+                <div className={s.featuresHead}>
                     <div>
                         <span className={ui.eyebrow}>Tính năng</span>
-                        <h2 id="features-title">Những tính năng giúp bạn tìm việc hiệu quả hơn</h2>
+                        <h2 id="features-title" data-words>Những tính năng giúp bạn tìm việc hiệu quả hơn</h2>
                     </div>
                     <svg className={s.flightPath} viewBox="0 0 260 100" aria-hidden="true">
                         <path
@@ -747,16 +924,18 @@ const HomePage = () => {
                 </div>
             </section>
 
-            <section className={`${ui.container} ${s.section}`} aria-labelledby="path-title">
-                <div className={`${ui.sectionHead} reveal`}>
+            <section ref={pathSectionRef} className={`${ui.container} ${s.section}`} aria-labelledby="path-title">
+                <div className={ui.sectionHead}>
                     <span className={ui.eyebrow}>Quy trình</span>
-                    <h2 id="path-title">Hành trình đến công việc mơ ước</h2>
+                    <h2 id="path-title" data-words>
+                        Hành trình đến công việc mơ ước
+                    </h2>
                     <p>
                         Quy trình đơn giản giúp bạn đi từ tạo hồ sơ đến ngày đầu tiên đi làm, jobhunters đồng hành ở
                         từng bước.
                     </p>
                 </div>
-                <div ref={pathRef} className={`${s.path} ${pathVisible ? s.pathStarted : ''}`}>
+                <div ref={pathRef} className={s.path}>
                     <svg className={s.pathLine} viewBox="0 0 1200 300" preserveAspectRatio="none" aria-hidden="true">
                         <defs>
                             <mask
@@ -772,26 +951,9 @@ const HomePage = () => {
                         </defs>
                         <path className={s.roadSurface} d={careerRoad} />
                         <path className={s.roadMarkings} d={careerRoad} mask="url(#career-road-reveal)" />
-                        {pathVisible && !reduced && (
-                            <g className={s.pathPlane}>
-                                <image
-                                    href="/favicon.svg"
-                                    x="-18"
-                                    y="-18"
-                                    width="36"
-                                    height="36"
-                                    transform="rotate(90)"
-                                />
-                                <animateMotion
-                                    ref={startCareerFlight}
-                                    begin="indefinite"
-                                    path={careerRoad}
-                                    dur="5s"
-                                    rotate="auto"
-                                    fill="freeze"
-                                />
-                            </g>
-                        )}
+                        <g className={s.pathPlane}>
+                            <image href="/favicon.svg" x="-18" y="-18" width="36" height="36" transform="rotate(90)" />
+                        </g>
                     </svg>
                     <ol>
                         {steps.map((step, index) => (
@@ -823,9 +985,9 @@ const HomePage = () => {
                 aria-labelledby="testimonials-title"
             >
                 <div className={ui.container}>
-                    <div className={`${ui.sectionHead} reveal`}>
+                    <div className={ui.sectionHead}>
                         <span className={ui.eyebrow}>Cảm nhận</span>
-                        <h2 id="testimonials-title">Cảm nhận từ ứng viên &amp; nhà tuyển dụng</h2>
+                        <h2 id="testimonials-title" data-words>Cảm nhận từ ứng viên &amp; nhà tuyển dụng</h2>
                     </div>
                     <div className={s.testimonialGrid}>
                         {testimonials.map((item, index) => (
@@ -866,9 +1028,9 @@ const HomePage = () => {
 
             <section className={s.guide} id="career-guide" aria-labelledby="guide-title">
                 <div className={ui.container}>
-                    <div className={`${ui.sectionHead} reveal`}>
+                    <div className={ui.sectionHead}>
                         <span className={ui.eyebrow}>Cẩm nang</span>
-                        <h2 id="guide-title">Cẩm nang nghề nghiệp</h2>
+                        <h2 id="guide-title" data-words>Cẩm nang nghề nghiệp</h2>
                         <p>Những lời khuyên thiết thực từ đội ngũ jobhunters cho từng chặng tìm việc.</p>
                     </div>
                     <div className={`${s.guideGrid} reveal`}>
@@ -931,9 +1093,9 @@ const HomePage = () => {
             </section>
 
             <section className={`${ui.container} ${s.section} ${s.faq}`} id="faq" aria-labelledby="faq-title">
-                <div className={`${s.faqIntro} reveal`}>
+                <div className={s.faqIntro}>
                     <span className={ui.eyebrow}>Hỏi đáp</span>
-                    <h2 id="faq-title">Câu hỏi thường gặp</h2>
+                    <h2 id="faq-title" data-words>Câu hỏi thường gặp</h2>
                     <p>Những thắc mắc phổ biến khi tìm việc và ứng tuyển trên jobhunters.</p>
                     <div className={s.faqBlob} aria-hidden="true">
                         <AssetImage asset={ASSETS.blob} />
@@ -987,11 +1149,11 @@ const HomePage = () => {
             >
                 <Carousel
                     label="Bài viết nổi bật về thị trường việc làm"
-                    className={`${s.articleCarousel} reveal`}
+                    className={s.articleCarousel}
                     intro={
                         <div className={s.articlesIntro}>
                             <span className={ui.eyebrow}>Góc nhìn nghề nghiệp</span>
-                            <h2 id="articles-title">Bài viết đáng đọc cho sự nghiệp của bạn</h2>
+                            <h2 id="articles-title" data-words>Bài viết đáng đọc cho sự nghiệp của bạn</h2>
                             <p>
                                 {featuredArticles.length} bài tuyển chọn về thị trường việc làm, kỹ năng và phát triển
                                 sự nghiệp.
@@ -1039,7 +1201,7 @@ const HomePage = () => {
             <section className={s.newsletterWrap} id="newsletter" aria-labelledby="newsletter-title">
                 <AssetImage asset={ASSETS.newsletterLeft} className={s.newsIllustrationLeft} loading="lazy" />
                 <AssetImage asset={ASSETS.newsletterRight} className={s.newsIllustrationRight} loading="lazy" />
-                <div className={`${ui.container} ${s.newsletter} reveal`}>
+                <div className={`${ui.container} ${s.newsletter}`}>
                     <div className={s.newsletterPhoto}>
                         <AssetImage asset={ASSETS.newsletter} loading="lazy" />
                     </div>
@@ -1047,7 +1209,7 @@ const HomePage = () => {
                         <span className={s.newsletterEyebrow}>
                             <MailOutlined /> Bản tin việc làm
                         </span>
-                        <h2 id="newsletter-title">Không bỏ lỡ công việc phù hợp</h2>
+                        <h2 id="newsletter-title" data-words>Không bỏ lỡ công việc phù hợp</h2>
                         <p>Chọn kỹ năng bạn quan tâm để nhận thông tin về những vị trí mới phù hợp với bạn.</p>
                         {isAuthenticated ? <JobByEmail compact /> : <NewsletterGuest />}
                     </div>

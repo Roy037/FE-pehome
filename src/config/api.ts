@@ -28,6 +28,7 @@ import {
     IRole,
     ISkill,
     ISubscribers,
+    IJobAlertSend,
     IReview,
     ICompanyReviews,
     ISavedJob,
@@ -371,6 +372,8 @@ export const callFetchResumeById = (id: string) => {
     return axios.get<IBackendRes<IResume>>(`/api/v1/resumes/${id}`);
 };
 
+export const callWithdrawResume = (id: string) => axios.post<IBackendRes<null>>(`/api/v1/resumes/${id}/withdraw`);
+
 export const callFetchResumeByUser = () => {
     return axios.post<IBackendRes<IModelPaginate<IResume>>>(`/api/v1/resumes/by-user`);
 };
@@ -434,6 +437,12 @@ export const callCreateSubscriber = (subs: ISubscribers) => {
 export const callGetSubscriberSkills = () => {
     return axios.post<IBackendRes<ISubscribers>>('/api/v1/subscribers/skills');
 };
+
+export const callFetchAlertHistory = () => axios.get<IBackendRes<IJobAlertSend[]>>('/api/v1/subscribers/history');
+export const callFetchTelegram = () =>
+    axios.get<IBackendRes<{ enabled: boolean; linked: boolean }>>('/api/v1/me/telegram');
+export const callLinkTelegram = () => axios.post<IBackendRes<{ url: string }>>('/api/v1/me/telegram/link');
+export const callUnlinkTelegram = () => axios.delete<IBackendRes<null>>('/api/v1/me/telegram');
 
 export const callUpdateSubscriber = (subs: ISubscribers) => {
     return axios.put<IBackendRes<ISubscribers>>(`/api/v1/subscribers`, { ...subs });

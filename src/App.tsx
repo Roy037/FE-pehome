@@ -5,7 +5,6 @@ import { useAppDispatch, useAppSelector } from '@/redux/hooks';
 import { fetchSavedJobs } from '@/redux/slice/savedJobSlide';
 import { fetchFollowedCompanies } from '@/redux/slice/followedCompanySlide';
 import { fetchMyPlanCode } from '@/redux/slice/planSlide';
-import { AccountModalProvider } from 'components/client/modal/manage.account';
 import { AuthModalProvider } from 'components/client/auth';
 import VerifyBanner from 'components/client/verify-banner';
 import { UpgradeModalProvider } from 'components/client/modal/upgrade.modal';
@@ -13,6 +12,7 @@ import NotFound from 'components/share/not.found';
 import ProtectedRoute from 'components/share/protected-route';
 import Header from 'components/client/header.client';
 import Footer from 'components/client/footer.client';
+import SmoothScroll, { scrollToElement, scrollToTop } from 'components/client/smooth-scroll';
 import HomePage from 'pages/home';
 import styles from 'styles/app.module.scss';
 import { fetchAccount } from './redux/slice/accountSlide';
@@ -54,30 +54,27 @@ const LayoutClient = () => {
     const location = useLocation();
 
     useEffect(() => {
-        if (location.hash) {
-            document.getElementById(location.hash.slice(1))?.scrollIntoView();
-        } else {
-            window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
-        }
+        const target = location.hash ? document.getElementById(location.hash.slice(1)) : null;
+        if (target) scrollToElement(target);
+        else if (!location.hash) scrollToTop();
     }, [location.pathname, location.hash]);
 
     return (
         <AuthModalProvider>
             <UpgradeModalProvider>
-                <AccountModalProvider>
-                    <div className="layout-app">
-                        <Header />
-                        <VerifyBanner />
-                        <main id="main-content" tabIndex={-1} className={styles['content-app']}>
-                            <div key={location.pathname} className="page-in">
-                                <Suspense fallback={<Loading />}>
-                                    <Outlet />
-                                </Suspense>
-                            </div>
-                        </main>
-                        <Footer />
-                    </div>
-                </AccountModalProvider>
+                <div className="layout-app">
+                    <SmoothScroll />
+                    <Header />
+                    <VerifyBanner />
+                    <main id="main-content" tabIndex={-1} className={styles['content-app']}>
+                        <div key={location.pathname} className="page-in">
+                            <Suspense fallback={<Loading />}>
+                                <Outlet />
+                            </Suspense>
+                        </div>
+                    </main>
+                    <Footer />
+                </div>
             </UpgradeModalProvider>
         </AuthModalProvider>
     );

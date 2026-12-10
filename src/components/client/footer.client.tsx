@@ -2,14 +2,14 @@ import { FormEvent, useState } from 'react';
 import { ArrowRightOutlined } from '@ant-design/icons';
 import { Link, useLocation } from 'react-router-dom';
 import { useAppSelector } from '@/redux/hooks';
-import { useAccountModal } from './modal/manage.account';
+import { useOpenAccount } from './account.tabs';
 import { Brand } from './decor';
 import { AuthLink, useAuthModal } from './auth';
 import styles from '@/styles/client.module.scss';
 
 const JobAlertBand = () => {
     const isAuthenticated = useAppSelector(state => state.account.isAuthenticated);
-    const openAccount = useAccountModal();
+    const openAccount = useOpenAccount();
     const openAuth = useAuthModal();
     const [email, setEmail] = useState('');
 
@@ -61,7 +61,7 @@ const JobAlertBand = () => {
 
 const Footer = () => {
     const { pathname } = useLocation();
-    const openAccount = useAccountModal();
+    const openAccount = useOpenAccount();
     const user = useAppSelector(state => state.account.user);
     const manages = Boolean(user.company) || Boolean(user.role?.permissions?.length);
     return (

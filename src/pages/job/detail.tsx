@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { Skeleton } from 'antd';
 import {
@@ -45,18 +45,19 @@ import ShareModal from '@/components/client/modal/share.modal';
 import MapEmbed, { isMapEmbedUrl } from '@/components/client/map-embed';
 import SocialLinks from '@/components/client/company-social';
 import VerifiedBadge from '@/components/client/verified-badge';
-import { useAccountModal } from '@/components/client/modal/manage.account';
+import { useOpenAccount } from '@/components/client/account.tabs';
 import RichDescription from '@/components/client/rich-description';
 import CompanyLogo from '@/components/client/card/company-logo';
 import { MiniJob, jobTags } from '@/components/client/card/job.card';
 import SaveJobButton from '@/components/client/save-job.button';
 import CompanyReviews from '@/components/client/reviews';
 import { RotatingBadge, StatePanel } from '@/components/client/decor';
+import { useBannerParallax, useBatchReveal, useMagnet, useWordReveal } from '@/components/client/motion';
 import ui from '@/styles/client.module.scss';
 import d from '@/styles/detail.module.scss';
 
 const SkillMatch = ({ skills }: { skills: ISkill[] }) => {
-    const openAccount = useAccountModal();
+    const openAccount = useOpenAccount();
     const isAuthenticated = useAppSelector(state => state.account.isAuthenticated);
     const subscriber = useRequest(() => (isAuthenticated ? callGetSubscriberSkills() : null), [isAuthenticated]);
     if (!skills.length) return null;
@@ -113,7 +114,7 @@ const SkillMatch = ({ skills }: { skills: ISkill[] }) => {
         }
     }
     return (
-        <section className={`${d.card} reveal`} aria-labelledby="match-title">
+        <section className={d.card} data-land aria-labelledby="match-title">
             <h2 id="match-title">Kỹ năng phù hợp với bạn</h2>
             {body}
         </section>
@@ -174,6 +175,13 @@ const ClientJobDetailPage = () => {
     const similarJobs = (similar.data?.result ?? [])
         .filter((item, index, list) => list.findIndex(other => other.id === item.id) === index)
         .slice(0, 3);
+
+    const pageRef = useRef<HTMLDivElement>(null);
+    const applyRef = useRef<HTMLButtonElement>(null);
+    useWordReveal([job?.id]);
+    useBannerParallax(pageRef, [job?.id]);
+    useBatchReveal(pageRef, '[data-land]', [job?.id]);
+    useMagnet(applyRef, { reach: 50, strength: 0.25 }, [job?.id, applied]);
 
     if (request.loading) {
         return (
@@ -236,8 +244,13 @@ const ClientJobDetailPage = () => {
     ].filter(row => row.value);
 
     return (
-        <div className={d.page}>
-            <section className={d.banner} style={{ backgroundImage: bannerBackground }} aria-labelledby="job-title">
+        <div className={d.page} ref={pageRef}>
+            <section
+                className={d.banner}
+                style={{ backgroundImage: bannerBackground }}
+                aria-labelledby="job-title"
+                data-banner
+            >
                 <div className={`${ui.container} ${d.bannerInner}`}>
                     <nav className={d.breadcrumb} aria-label="Đường dẫn">
                         <Link to="/">Trang chủ</Link>
@@ -251,7 +264,7 @@ const ClientJobDetailPage = () => {
                             {closed ? 'Đã đóng tuyển dụng' : 'Sắp mở tuyển dụng'}
                         </span>
                     )}
-                    <h1 id="job-title" className="enter">
+                    <h1 id="job-title" key={job.id} data-words>
                         {job.name}
                     </h1>
                     {!closed && !upcoming && (
@@ -319,6 +332,7 @@ const ClientJobDetailPage = () => {
                     </p>
                     <div className={d.actions}>
                         <button
+                            ref={closed || upcoming || applied || isEmployer ? undefined : applyRef}
                             type="button"
                             className={ui.btnPrimary}
                             disabled={closed || upcoming || applied || isEmployer}
@@ -353,14 +367,14 @@ const ClientJobDetailPage = () => {
 
             <div className={`${ui.container} ${d.layout}`}>
                 <div className={d.mainColumn}>
-                    <section className={`${d.block} reveal`} aria-labelledby="description-title">
+                    <section className={d.block} data-land aria-labelledby="description-title">
                         <h2 id="description-title">Mô tả công việc</h2>
                         <div className={d.richText}>
                             <RichDescription html={job.description || ''} />
                         </div>
                     </section>
                     {job.company?.id && (
-                        <section className={`${d.block} reveal`} id="reviews" aria-labelledby="reviews-title">
+                        <section className={d.block} data-land id="reviews" aria-labelledby="reviews-title">
                             <h2 id="reviews-title">Đánh giá về {job.company.name}</h2>
                             <CompanyReviews
                                 companyId={String(job.company.id)}
@@ -371,7 +385,7 @@ const ClientJobDetailPage = () => {
                     )}
                 </div>
                 <aside className={d.sidebar}>
-                    <section className={`${d.card} reveal`} aria-labelledby="overview-title">
+                    <section className={d.card} data-land aria-labelledby="overview-title">
                         <h2 id="overview-title">Tổng quan công việc</h2>
                         <ul className={d.overview}>
                             {overview.map(row => (
@@ -398,7 +412,7 @@ const ClientJobDetailPage = () => {
                         )}
                     </section>
                     {isMapEmbedUrl(job.company?.mapEmbedUrl) && (
-                        <section className={`${d.card} reveal`} aria-labelledby="map-title">
+                        <section className={d.card} data-land aria-labelledby="map-title">
                             <h2 id="map-title">Địa điểm làm việc</h2>
                             {job.company?.address && <p className={d.cardNote}>{job.company.address}</p>}
                             <MapEmbed
@@ -409,7 +423,7 @@ const ClientJobDetailPage = () => {
                     )}
                     <SkillMatch skills={job.skills ?? []} />
                     {similarJobs.length > 0 && (
-                        <section className={`${d.card} reveal`} aria-labelledby="similar-title">
+                        <section className={d.card} data-land aria-labelledby="similar-title">
                             <h2 id="similar-title">Việc làm tương tự</h2>
                             <ul className={d.miniList}>
                                 {similarJobs.map((item: IJob) => (

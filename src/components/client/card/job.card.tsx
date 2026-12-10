@@ -1,4 +1,4 @@
-import { CSSProperties, memo } from 'react';
+import { memo, ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { EnvironmentOutlined, WalletOutlined } from '@ant-design/icons';
 import { IJob } from '@/types/backend';
@@ -93,15 +93,12 @@ export const MiniJob = ({ job, showCompany = true }: { job: IJob; showCompany?: 
 
 export const isPinned = (job: IJob) => Boolean(job.pinnedUntil && new Date(job.pinnedUntil).getTime() > Date.now());
 
-export const JobRow = memo(({ job, index }: { job: IJob; index?: number }) => {
+export const JobRow = memo(({ job, badges }: { job: IJob; badges?: ReactNode }) => {
     const tags = jobTags(job);
     const posted = formatDate(job.createdAt);
     const deadline = formatDate(job.endDate);
     return (
-        <article
-            className={`${styles.jobRow} ${index === undefined ? '' : 'reveal'}`}
-            style={index === undefined ? undefined : ({ '--i': index % 4 } as CSSProperties)}
-        >
+        <article className={styles.jobRow}>
             <CompanyLogo name={job.company?.name} logo={job.company?.logo} size={64} className={styles.jobRowLogo} />
             <div className={styles.jobRowMain}>
                 <div className={styles.jobRowTitle}>
@@ -110,6 +107,7 @@ export const JobRow = memo(({ job, index }: { job: IJob; index?: number }) => {
                             {job.name}
                         </Link>
                     </h3>
+                    {badges}
                     {isPinned(job) && (
                         <span className={styles.pinTag}>
                             <PiPushPin weight="fill" aria-hidden="true" /> Tin ghim

@@ -9,7 +9,7 @@
 }
 .layout {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 300px;
+    grid-template-columns: minmax(0, 1fr) 340px;
     gap: 24px;
     align-items: start;
 }
@@ -38,8 +38,16 @@
     gap: 12px;
     margin-bottom: 14px;
     h2 {
+        display: flex;
+        align-items: center;
+        gap: 8px;
         font-size: 17px;
         font-weight: 600;
+        > svg {
+            flex: none;
+            color: var(--brand-text);
+            font-size: 20px;
+        }
     }
 }
 .iconButton {
@@ -82,6 +90,7 @@
 
 .hero {
     display: flex;
+    flex-wrap: wrap;
     align-items: flex-start;
     gap: 20px;
 }
@@ -197,6 +206,9 @@
     margin-top: 14px;
     list-style: none;
     li {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
         padding: 4px 12px;
         border-radius: 999px;
         background: var(--brand-soft);
@@ -205,36 +217,44 @@
         font-weight: 500;
     }
 }
-.alertRow {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-top: 18px;
-    padding-top: 16px;
+// the two account switches, full width under the hero
+.toggles {
+    display: grid;
+    width: 100%;
+    gap: 22px;
+    padding-top: 18px;
     border-top: 1px solid var(--line);
+}
+.toggle {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 16px;
     strong {
         display: block;
-        font-size: 14px;
+        font-size: 14.5px;
         font-weight: 600;
     }
     small {
+        display: block;
+        margin-top: 2px;
         color: var(--muted);
-        font-size: 12.5px;
+        font-size: 13px;
+        overflow-wrap: anywhere;
     }
 }
-
-.alertRow + .alertRow {
-    margin-top: 12px;
-    padding-top: 0;
-    border-top: 0;
-}
-
 .goals {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 24px;
     h3 {
+        display: flex;
+        align-items: center;
+        gap: 6px;
         margin-bottom: 8px;
+        svg {
+            color: var(--brand-text);
+        }
         font-size: 14px;
         font-weight: 600;
     }
@@ -317,46 +337,84 @@
         display: inline-flex;
         align-items: center;
         gap: 10px;
-        padding: 6px 14px;
-        border: 1px solid var(--line);
-        border-radius: 999px;
+        padding: 8px 14px;
+        border: 1px solid #efe4da;
+        border-radius: 10px;
+        background: #faf6f2;
         font-size: 13.5px;
         font-weight: 500;
         :global(.ant-rate) {
-            font-size: 12px;
+            font-size: 11px;
             line-height: 1;
+        }
+        :global(.ant-rate-star:not(:last-child)) {
+            margin-inline-end: 3px;
         }
     }
 }
 .references {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
     list-style: none;
-    li {
+    > li {
         display: flex;
-        justify-content: space-between;
-        gap: 10px;
-        padding: 14px 16px;
-        border: 1px solid var(--line);
+        align-items: center;
+        gap: 14px;
+        padding: 16px 18px;
+        border: 1px solid #efe4da;
         border-radius: 12px;
-        > div:first-child {
-            display: grid;
-            gap: 2px;
-            min-width: 0;
+        background: #faf6f2;
+    }
+    .iconButton {
+        border-color: transparent;
+        background: transparent;
+        color: var(--muted);
+    }
+}
+.refAvatar {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: #fde3d3;
+    color: var(--brand-text);
+    font-size: 15px;
+    font-weight: 600;
+}
+.refBody {
+    display: grid;
+    flex: 1;
+    gap: 2px;
+    min-width: 0;
+    strong {
+        font-size: 15px;
+    }
+    span {
+        color: var(--ink-soft);
+        font-size: 13.5px;
+    }
+    // phone and e-mail as plain data, digits lined up like the mockup
+    small {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 2px 8px;
+        margin-top: 4px;
+        font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace;
+        font-size: 12.5px;
+    }
+    a {
+        color: var(--brand-text);
+        overflow-wrap: anywhere;
+        &:hover {
+            text-decoration: underline;
         }
-        strong {
-            font-size: 14.5px;
-        }
-        span {
-            color: var(--ink-soft);
-            font-size: 13.5px;
-        }
-        small {
-            color: var(--muted);
-            font-size: 12.5px;
-            overflow-wrap: anywhere;
-        }
+    }
+    a + a::before {
+        content: '·';
+        margin-right: 8px;
+        color: var(--muted);
     }
 }
 
@@ -466,27 +524,168 @@
         }
     }
 }
-.shortcuts {
-    display: grid;
-    gap: 8px;
-    button {
-        padding: 10px 14px;
-        border: 1px solid var(--line);
-        border-radius: 10px;
-        background: #fff;
-        color: var(--ink);
-        font-size: 13.5px;
-        font-weight: 500;
-        text-align: left;
-        cursor: pointer;
-        transition:
-            border-color 0.2s,
-            color 0.2s;
-        &:hover {
-            border-color: var(--brand);
-            color: var(--brand-text);
+// sidebar: the best open job for the profile's skills
+.suggest {
+    padding: 20px 22px;
+    border: 1px solid #f3d99b;
+    border-radius: 16px;
+    background: #fcf3e3;
+    h2 {
+        margin-bottom: 10px;
+        color: var(--brand-text);
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+    }
+    p {
+        color: var(--ink-soft);
+        font-size: 14px;
+        line-height: 1.65;
+        a {
+            color: var(--ink);
+            font-weight: 700;
+            &:hover {
+                color: var(--brand-text);
+                text-decoration: underline;
+            }
         }
     }
+    strong {
+        color: var(--ink);
+    }
+    > button {
+        margin-top: 10px;
+        padding: 0;
+        border: 0;
+        background: none;
+        color: var(--brand-text);
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+        &:hover {
+            text-decoration: underline;
+        }
+    }
+}
+.suggestMore {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 12px;
+    color: var(--brand-text);
+    font-size: 14px;
+    font-weight: 700;
+    svg {
+        transition: transform 0.2s;
+    }
+    &:hover {
+        color: var(--brand-text);
+        svg {
+            transform: translateX(3px);
+        }
+    }
+}
+// sidebar: Telegram bot, the one call to action here; the orange stays deep enough for white text (AA)
+.telegram {
+    position: relative;
+    overflow: hidden;
+    padding: 24px;
+    border-radius: 20px;
+    background: linear-gradient(135deg, #c2541f, var(--brand-text));
+    color: #fff;
+    h2 {
+        position: relative;
+        margin-bottom: 10px;
+        font-size: 17px;
+        font-weight: 700;
+        line-height: 1.35;
+    }
+    p {
+        position: relative;
+        margin-bottom: 16px;
+        color: #fff;
+        font-size: 14px;
+        line-height: 1.6;
+    }
+    button,
+    a {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 42px;
+        padding: 0 20px;
+        border: 0;
+        border-radius: 999px;
+        background: #fff;
+        color: var(--brand-text);
+        font: inherit;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        &:hover {
+            background: #fff4ec;
+            color: var(--brand-text);
+        }
+        &:focus-visible {
+            outline: 2px solid #fff;
+            outline-offset: 2px;
+        }
+        &:disabled {
+            opacity: 0.7;
+            cursor: wait;
+        }
+    }
+}
+.telegramMark {
+    position: absolute;
+    right: -14px;
+    bottom: -18px;
+    color: #fff;
+    font-size: 120px;
+    opacity: 0.14;
+}
+
+// job-alert switch at the top of the e-mail tab
+.alertBanner {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px 18px;
+    border: 1px solid #f3d6c3;
+    border-radius: 12px;
+    background: #fdf0e8;
+    > div {
+        flex: 1;
+        display: grid;
+        gap: 2px;
+        min-width: 0;
+    }
+    strong {
+        font-size: 15px;
+        font-weight: 600;
+    }
+    small {
+        color: var(--muted);
+        font-size: 13px;
+        overflow-wrap: anywhere;
+    }
+    b {
+        color: var(--ink);
+        font-weight: 500;
+    }
+}
+.alertIcon {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: var(--brand-soft);
+    color: var(--brand-text);
+    font-size: 20px;
 }
 
 .formRow {
@@ -617,7 +816,6 @@
         gap: 14px;
     }
     .goals,
-    .references,
     .formRow {
         grid-template-columns: 1fr;
     }

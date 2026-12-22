@@ -82,7 +82,7 @@ const CvViewerModal = ({ open, endpoint, file, name, onClose }: IProps) => {
                 ) : (
                     <iframe
                         className={s.frame}
-                        src={`${state.url}#toolbar=1&navpanes=0`}
+                        src={`${state.url}#toolbar=1&navpanes=0&view=FitH`}
                         title={`Xem trước CV ${label}`}
                     />
                 ))}

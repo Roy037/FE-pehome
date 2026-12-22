@@ -38,7 +38,7 @@ const ModalPermission = (props: IProps) => {
 
             const res = await callUpdatePermission(permission, dataInit.id);
             if (res.data) {
-                message.success('Cập nhật permission thành công');
+                message.success('Đã cập nhật quyền hạn.');
                 handleReset();
                 reloadTable();
             } else {
@@ -57,7 +57,7 @@ const ModalPermission = (props: IProps) => {
             };
             const res = await callCreatePermission(permission);
             if (res.data) {
-                message.success('Thêm mới permission thành công');
+                message.success('Đã thêm quyền hạn.');
                 handleReset();
                 reloadTable();
             } else {

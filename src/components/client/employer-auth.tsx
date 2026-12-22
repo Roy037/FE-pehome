@@ -173,7 +173,7 @@ const RegisterForm = ({ onSwitch }: Pick<FormProps, 'onSwitch'>) => {
                 </span>
                 <h2>Đã gửi đăng ký</h2>
                 <p>
-                    Công ty <strong>{sentFor}</strong> đang chờ quản trị viên duyệt. Bạn có thể đăng nhập ngay để hoàn
+                    Hồ sơ của <strong>{sentFor}</strong> đang chờ quản trị viên duyệt. Bạn có thể đăng nhập ngay để hoàn
                     thiện thông tin công ty; tính năng đăng tin sẽ mở sau khi công ty được duyệt.
                 </p>
                 <Button type="primary" block className={a.submit} onClick={onSwitch}>

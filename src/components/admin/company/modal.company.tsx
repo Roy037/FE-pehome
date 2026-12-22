@@ -151,7 +151,7 @@ const ModalCompany = (props: IProps) => {
         );
 
         if (dataLogo.length === 0) {
-            message.error('Vui lòng upload ảnh Logo');
+            message.error('Vui lòng tải ảnh Logo ở đầu biểu mẫu.');
             return;
         }
 
@@ -168,7 +168,7 @@ const ModalCompany = (props: IProps) => {
                 licenseFile: license || undefined,
             });
             if (res.data) {
-                message.success('Cập nhật company thành công');
+                message.success('Đã cập nhật công ty.');
                 dispatch(fetchAccount());
                 handleReset();
                 reloadTable();
@@ -190,7 +190,7 @@ const ModalCompany = (props: IProps) => {
                 licenseFile: license || undefined,
             });
             if (res.data) {
-                message.success('Thêm mới company thành công');
+                message.success('Đã thêm công ty.');
                 handleReset();
                 reloadTable();
             } else {
@@ -241,11 +241,11 @@ const ModalCompany = (props: IProps) => {
     const beforeUpload = (file: any) => {
         const isJpgOrPng = file.type === 'image/jpeg' || file.type === 'image/png';
         if (!isJpgOrPng) {
-            message.error('You can only upload JPG/PNG file!');
+            message.error('Chỉ nhận ảnh JPG hoặc PNG.');
         }
         const isLt2M = file.size / 1024 / 1024 < 2;
         if (!isLt2M) {
-            message.error('Image must smaller than 2MB!');
+            message.error('Ảnh cần nhỏ hơn 2 MB.');
         }
         return isJpgOrPng && isLt2M;
     };
@@ -299,7 +299,7 @@ const ModalCompany = (props: IProps) => {
             {openModal && (
                 <>
                     <ModalForm
-                        title={<>{dataInit?.id ? 'Cập nhật Company' : 'Tạo mới Company'}</>}
+                        title={<>{dataInit?.id ? 'Cập nhật công ty' : 'Thêm công ty'}</>}
                         open={openModal}
                         modalProps={{
                             onCancel: () => {
@@ -318,6 +318,13 @@ const ModalCompany = (props: IProps) => {
                         preserve={false}
                         form={form}
                         onFinish={submitCompany}
+                        onFinishFailed={() =>
+                            message.error(
+                                dataLogo.length
+                                    ? 'Vui lòng kiểm tra lại các ô báo đỏ.'
+                                    : 'Vui lòng tải ảnh Logo ở đầu biểu mẫu.',
+                            )
+                        }
                         initialValues={dataInit?.id ? dataInit : {}}
                         submitter={{
                             render: (_: any, dom: any) => <FooterToolbar>{dom}</FooterToolbar>,

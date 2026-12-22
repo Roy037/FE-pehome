@@ -11,7 +11,6 @@ import {
     callMockComplete,
     callVnpayReturn,
     callZalopayReturn,
-    callMomoReturn,
 } from '@/config/api';
 import { DEFAULT_AVAILABLE, PAYMENT_METHODS, PaymentMethodCode, paymentLabel } from '@/config/payment-methods';
 import { formatDate, formatVnd } from '@/config/utils';
@@ -57,7 +56,7 @@ export const UpgradeModalProvider = ({ children }: { children: ReactNode }) => {
     const [mockOrder, setMockOrder] = useState<ICreateOrder | null>(null);
     const [result, setResult] = useState<IPaymentResult | { error: string } | null>(null);
     const handledReturn = useRef('');
-    const [walletReturn, setWalletReturn] = useState<{ provider: 'zalopay' | 'momo'; txnRef: string } | null>(null);
+    const [walletReturn, setWalletReturn] = useState<string | null>(null);
     const [checking, setChecking] = useState(false);
     const [plans, setPlans] = useState<IPlan[]>([]);
     const [mine, setMine] = useState<IMyPlan | null>(null);
@@ -124,11 +123,11 @@ export const UpgradeModalProvider = ({ children }: { children: ReactNode }) => {
     );
 
     const settleWallet = useCallback(
-        async (provider: 'zalopay' | 'momo', txnRef: string) => {
+        async (txnRef: string) => {
             setChecking(true);
-            setWalletReturn({ provider, txnRef });
+            setWalletReturn(txnRef);
             try {
-                const res = await (provider === 'momo' ? callMomoReturn(txnRef) : callZalopayReturn(txnRef));
+                const res = await callZalopayReturn(txnRef);
                 setResult(res.data ?? { error: errorText(res, 'Chưa xác nhận được giao dịch.') });
                 if (res.data?.outcome === 'SUCCESS') dispatch(fetchMyPlanCode());
             } catch {
@@ -142,8 +141,7 @@ export const UpgradeModalProvider = ({ children }: { children: ReactNode }) => {
 
     useEffect(() => {
         const params = new URLSearchParams(location.search);
-        const provider = params.get('payment');
-        if ((provider === 'zalopay' || provider === 'momo') && params.has('txnRef')) {
+        if (params.get('payment') === 'zalopay' && params.has('txnRef')) {
             if (accountLoading || handledReturn.current === location.search) return;
             if (!isAuthenticated) {
                 openAuth('login');
@@ -153,7 +151,7 @@ export const UpgradeModalProvider = ({ children }: { children: ReactNode }) => {
             const back = sessionStorage.getItem(RETURN_PATH) ?? '/';
             sessionStorage.removeItem(RETURN_PATH);
             navigate(back, { replace: true });
-            settleWallet(provider, params.get('txnRef')!);
+            settleWallet(params.get('txnRef')!);
             return;
         }
         if (!location.search.includes('vnp_TxnRef') || !location.search.includes('vnp_SecureHash')) return;
@@ -463,7 +461,7 @@ export const UpgradeModalProvider = ({ children }: { children: ReactNode }) => {
                                     disabled={checking}
                                     onClick={() => {
                                         if (walletReturn && ('error' in result || result.outcome === 'PENDING')) {
-                                            settleWallet(walletReturn.provider, walletReturn.txnRef);
+                                            settleWallet(walletReturn);
                                             return;
                                         }
                                         setResult(null);

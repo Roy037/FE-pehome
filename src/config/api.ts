@@ -179,8 +179,6 @@ export const callCreateOrder = (plan: string, method?: string) =>
 export const callFetchPaymentMethods = () => axios.get<IBackendRes<IPaymentMethod[]>>('/api/v1/payments/methods');
 export const callVnpayReturn = (query: string) =>
     axios.get<IBackendRes<IPaymentResult>>(`/api/v1/payments/vnpay-return${query}`);
-export const callMomoReturn = (txnRef: string) =>
-    axios.get<IBackendRes<IPaymentResult>>('/api/v1/me/orders/momo-result', { params: { txnRef } });
 export const callZalopayReturn = (txnRef: string) =>
     axios.get<IBackendRes<IPaymentResult>>('/api/v1/me/orders/zalopay-result', { params: { txnRef } });
 export const callMockOrder = (txnRef: string) =>

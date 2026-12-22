@@ -9,7 +9,6 @@ import {
     callFetchJob,
     callFetchPaymentMethods,
     callMockComplete,
-    callMomoReturn,
     callVnpayReturn,
     callZalopayReturn,
 } from '@/config/api';
@@ -86,18 +85,15 @@ const ServicePage = () => {
     useEffect(() => {
         if (handled.current === location.search) return;
         const params = new URLSearchParams(location.search);
-        const provider = params.get('payment');
         const vnpay = location.search.includes('vnp_TxnRef') && location.search.includes('vnp_SecureHash');
-        const wallet = (provider === 'zalopay' || provider === 'momo') && params.has('txnRef');
+        const wallet = params.get('payment') === 'zalopay' && params.has('txnRef');
         if (!vnpay && !wallet) return;
         handled.current = location.search;
         setChecking(true);
         (async () => {
             try {
                 const res = wallet
-                    ? await (provider === 'momo'
-                          ? callMomoReturn(params.get('txnRef')!)
-                          : callZalopayReturn(params.get('txnRef')!))
+                    ? await callZalopayReturn(params.get('txnRef')!)
                     : await callVnpayReturn(location.search);
                 setResult(res.data ?? { error: errorText(res, 'Chưa xác nhận được giao dịch.') });
                 if (res.data?.outcome === 'SUCCESS') load();

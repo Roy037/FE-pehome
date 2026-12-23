@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { Button, Checkbox, Form, Input, message } from 'antd';
 import {
     ArrowLeftOutlined,
@@ -73,7 +73,6 @@ const LoginForm = ({ onSwitch, onCandidate, onSuccess, onForgot }: FormProps) =>
 
     return (
         <>
-            <span className={a.badge}>Dành cho nhà tuyển dụng</span>
             <h1 className={a.title}>Đăng nhập nhà tuyển dụng</h1>
             <p className={a.subtitle}>Quản lý tin tuyển dụng và hồ sơ ứng viên của công ty bạn.</p>
             <Form name="employer-login" layout="vertical" requiredMark={false} onFinish={onFinish} className={a.form}>
@@ -136,12 +135,21 @@ interface RegisterValues {
     acceptTerms: boolean;
 }
 
+const steps = ['Thông tin công ty', 'Tài khoản liên hệ'];
+
 const RegisterForm = ({ onSwitch }: Pick<FormProps, 'onSwitch'>) => {
+    const [form] = Form.useForm<RegisterValues>();
+    const [step, setStep] = useState(0);
     const [busy, setBusy] = useState(false);
     const [sentFor, setSentFor] = useState<string | null>(null);
     const [termsOpen, setTermsOpen] = useState(false);
 
-    const onFinish = async (values: RegisterValues) => {
+    const onFinish = async () => {
+        if (step === 0) {
+            setStep(1);
+            return;
+        }
+        const values = form.getFieldsValue(true) as RegisterValues;
         setBusy(true);
         try {
             const res = await callRegisterEmployer({
@@ -157,7 +165,11 @@ const RegisterForm = ({ onSwitch }: Pick<FormProps, 'onSwitch'>) => {
             });
             if (res?.data?.id) setSentFor(values.companyName.trim());
             else
-                message.error({ content: errorText(res, 'Vui lòng kiểm tra thông tin và thử lại.'), key: 'Chưa thể đăng ký', duration: 5 });
+                message.error({
+                    content: errorText(res, 'Vui lòng kiểm tra thông tin và thử lại.'),
+                    key: 'Chưa thể đăng ký',
+                    duration: 5,
+                });
         } catch {
             notifyOffline();
         } finally {
@@ -185,142 +197,166 @@ const RegisterForm = ({ onSwitch }: Pick<FormProps, 'onSwitch'>) => {
 
     return (
         <>
-            <span className={a.badge}>Dành cho nhà tuyển dụng</span>
             <h1 className={a.title}>Đăng ký nhà tuyển dụng</h1>
             <p className={a.subtitle}>Tạo tài khoản cho công ty và bắt đầu đăng tin tuyển dụng.</p>
+            <div className={a.steps}>
+                <span>
+                    Bước {step + 1}/{steps.length}: <strong>{steps[step]}</strong>
+                </span>
+                <i data-on />
+                <i data-on={step > 0 || undefined} />
+            </div>
             <Form<RegisterValues>
+                form={form}
                 name="employer-register"
                 layout="vertical"
                 requiredMark={false}
                 onFinish={onFinish}
                 className={a.form}
             >
-                <p className={a.groupTitle}>Thông tin công ty</p>
-                <Form.Item
-                    label="Tên công ty"
-                    name="companyName"
-                    rules={[
-                        { required: true, whitespace: true, message: 'Vui lòng nhập tên công ty.' },
-                        { max: 120, message: 'Tối đa 120 ký tự.' },
-                    ]}
-                >
-                    <Input placeholder="Công ty TNHH ABC" autoComplete="organization" />
-                </Form.Item>
-                <Form.Item
-                    label="Địa chỉ"
-                    name="companyAddress"
-                    rules={[
-                        { required: true, whitespace: true, message: 'Vui lòng nhập địa chỉ.' },
-                        { max: 255, message: 'Tối đa 255 ký tự.' },
-                    ]}
-                >
-                    <Input placeholder="Quận, thành phố" autoComplete="street-address" />
-                </Form.Item>
-                <div className={a.fieldRow}>
-                    <Form.Item
-                        label="Mã số thuế"
-                        name="taxCode"
-                        rules={[
-                            { required: true, whitespace: true, message: 'Vui lòng nhập mã số thuế.' },
-                            {
-                                pattern: /^\d{10}(-\d{3})?$/,
-                                message: 'Gồm 10 chữ số, hoặc 13 chữ số dạng 0123456789-001.',
-                            },
-                        ]}
-                    >
-                        <Input placeholder="0123456789" inputMode="numeric" />
-                    </Form.Item>
-                    <Form.Item
-                        label="Số điện thoại công ty"
-                        name="phone"
-                        rules={[
-                            { required: true, whitespace: true, message: 'Vui lòng nhập số điện thoại.' },
-                            { pattern: /^(\+84|0)\d{9,10}$/, message: 'Số điện thoại chưa hợp lệ.' },
-                        ]}
-                    >
-                        <Input placeholder="0901234567" autoComplete="tel" inputMode="tel" />
-                    </Form.Item>
-                </div>
-                <Form.Item
-                    label="Website công ty (không bắt buộc)"
-                    name="website"
-                    rules={[
-                        { pattern: /^(https?:\/\/\S+)?$/, message: 'Website cần bắt đầu bằng http:// hoặc https://' },
-                    ]}
-                >
-                    <Input placeholder="https://congty.vn" autoComplete="url" />
-                </Form.Item>
-                <p className={a.groupTitle}>Tài khoản liên hệ</p>
-                <Form.Item
-                    label="Họ tên người liên hệ"
-                    name="name"
-                    rules={[
-                        { required: true, whitespace: true, message: 'Vui lòng nhập họ tên.' },
-                        { max: 100, message: 'Tối đa 100 ký tự.' },
-                    ]}
-                >
-                    <Input placeholder="Nguyễn Văn A" autoComplete="name" />
-                </Form.Item>
-                <Form.Item
-                    label="Email công việc"
-                    name="email"
-                    rules={[
-                        { required: true, message: 'Vui lòng nhập email.' },
-                        { type: 'email', message: 'Email chưa hợp lệ.' },
-                    ]}
-                >
-                    <Input type="email" placeholder="hr@congty.com" autoComplete="email" />
-                </Form.Item>
-                <div className={a.fieldRow}>
-                    <Form.Item
-                        label="Mật khẩu"
-                        name="password"
-                        rules={[
-                            { required: true, message: 'Vui lòng nhập mật khẩu.' },
-                            { min: 6, message: 'Tối thiểu 6 ký tự.' },
-                        ]}
-                    >
-                        <Input.Password placeholder="Tối thiểu 6 ký tự" autoComplete="new-password" />
-                    </Form.Item>
-                    <Form.Item
-                        label="Xác nhận mật khẩu"
-                        name="confirm"
-                        dependencies={['password']}
-                        rules={[
-                            { required: true, message: 'Vui lòng nhập lại mật khẩu.' },
-                            ({ getFieldValue }) => ({
-                                validator: (_, value) =>
-                                    !value || getFieldValue('password') === value
-                                        ? Promise.resolve()
-                                        : Promise.reject(new Error('Mật khẩu chưa khớp.')),
-                            }),
-                        ]}
-                    >
-                        <Input.Password placeholder="Nhập lại" autoComplete="new-password" />
-                    </Form.Item>
-                </div>
-                <Form.Item
-                    name="acceptTerms"
-                    valuePropName="checked"
-                    rules={[
-                        {
-                            validator: (_, value) =>
-                                value
-                                    ? Promise.resolve()
-                                    : Promise.reject(new Error('Vui lòng đồng ý Điều khoản để tiếp tục.')),
-                        },
-                    ]}
-                >
-                    <Checkbox>
-                        Tôi đã đọc và đồng ý với{' '}
-                        <button type="button" className={a.termsLink} onClick={() => setTermsOpen(true)}>
-                            Điều khoản sử dụng dành cho nhà tuyển dụng
-                        </button>
-                    </Checkbox>
-                </Form.Item>
-                <Button type="primary" htmlType="submit" block loading={busy} className={a.submit}>
-                    Gửi đăng ký
-                </Button>
+                {step === 0 ? (
+                    <Fragment key="company">
+                        <Form.Item
+                            label="Tên công ty"
+                            name="companyName"
+                            rules={[
+                                { required: true, whitespace: true, message: 'Vui lòng nhập tên công ty.' },
+                                { max: 120, message: 'Tối đa 120 ký tự.' },
+                            ]}
+                        >
+                            <Input placeholder="Công ty TNHH ABC" autoComplete="organization" autoFocus />
+                        </Form.Item>
+                        <Form.Item
+                            label="Địa chỉ"
+                            name="companyAddress"
+                            rules={[
+                                { required: true, whitespace: true, message: 'Vui lòng nhập địa chỉ.' },
+                                { max: 255, message: 'Tối đa 255 ký tự.' },
+                            ]}
+                        >
+                            <Input placeholder="Quận, thành phố" autoComplete="street-address" />
+                        </Form.Item>
+                        <div className={a.fieldRow}>
+                            <Form.Item
+                                label="Mã số thuế"
+                                name="taxCode"
+                                rules={[
+                                    { required: true, whitespace: true, message: 'Vui lòng nhập mã số thuế.' },
+                                    {
+                                        pattern: /^\d{10}(-\d{3})?$/,
+                                        message: 'Cần 10 số, hoặc dạng 0123456789-001.',
+                                    },
+                                ]}
+                            >
+                                <Input placeholder="0123456789" inputMode="numeric" />
+                            </Form.Item>
+                            <Form.Item
+                                label="Số điện thoại công ty"
+                                name="phone"
+                                rules={[
+                                    { required: true, whitespace: true, message: 'Vui lòng nhập số điện thoại.' },
+                                    { pattern: /^(\+84|0)\d{9,10}$/, message: 'Số điện thoại chưa hợp lệ.' },
+                                ]}
+                            >
+                                <Input placeholder="0901234567" autoComplete="tel" inputMode="tel" />
+                            </Form.Item>
+                        </div>
+                        <Form.Item
+                            label="Website công ty (không bắt buộc)"
+                            name="website"
+                            rules={[
+                                {
+                                    pattern: /^(https?:\/\/\S+)?$/,
+                                    message: 'Website cần bắt đầu bằng http:// hoặc https://',
+                                },
+                            ]}
+                        >
+                            <Input placeholder="https://congty.vn" autoComplete="url" />
+                        </Form.Item>
+                        <Button type="primary" htmlType="submit" block className={a.submit}>
+                            Tiếp tục
+                        </Button>
+                    </Fragment>
+                ) : (
+                    <Fragment key="contact">
+                        <Form.Item
+                            label="Họ tên người liên hệ"
+                            name="name"
+                            rules={[
+                                { required: true, whitespace: true, message: 'Vui lòng nhập họ tên.' },
+                                { max: 100, message: 'Tối đa 100 ký tự.' },
+                            ]}
+                        >
+                            <Input placeholder="Nguyễn Văn A" autoComplete="name" autoFocus />
+                        </Form.Item>
+                        <Form.Item
+                            label="Email công việc"
+                            name="email"
+                            rules={[
+                                { required: true, message: 'Vui lòng nhập email.' },
+                                { type: 'email', message: 'Email chưa hợp lệ.' },
+                            ]}
+                        >
+                            <Input type="email" placeholder="hr@congty.com" autoComplete="email" />
+                        </Form.Item>
+                        <div className={a.fieldRow}>
+                            <Form.Item
+                                label="Mật khẩu"
+                                name="password"
+                                rules={[
+                                    { required: true, message: 'Vui lòng nhập mật khẩu.' },
+                                    { min: 6, message: 'Tối thiểu 6 ký tự.' },
+                                ]}
+                            >
+                                <Input.Password placeholder="Từ 6 ký tự" autoComplete="new-password" />
+                            </Form.Item>
+                            <Form.Item
+                                label="Xác nhận mật khẩu"
+                                name="confirm"
+                                dependencies={['password']}
+                                rules={[
+                                    { required: true, message: 'Nhập lại mật khẩu.' },
+                                    ({ getFieldValue }) => ({
+                                        validator: (_, value) =>
+                                            !value || getFieldValue('password') === value
+                                                ? Promise.resolve()
+                                                : Promise.reject(new Error('Mật khẩu chưa khớp.')),
+                                    }),
+                                ]}
+                            >
+                                <Input.Password placeholder="Nhập lại" autoComplete="new-password" />
+                            </Form.Item>
+                        </div>
+                        <Form.Item
+                            className={a.terms}
+                            name="acceptTerms"
+                            valuePropName="checked"
+                            rules={[
+                                {
+                                    validator: (_, value) =>
+                                        value
+                                            ? Promise.resolve()
+                                            : Promise.reject(new Error('Vui lòng đồng ý Điều khoản để tiếp tục.')),
+                                },
+                            ]}
+                        >
+                            <Checkbox>
+                                Tôi đã đọc và đồng ý với{' '}
+                                <button type="button" className={a.termsLink} onClick={() => setTermsOpen(true)}>
+                                    Điều khoản nhà tuyển dụng
+                                </button>
+                            </Checkbox>
+                        </Form.Item>
+                        <div className={a.stepActions}>
+                            <Button className={a.submit} disabled={busy} onClick={() => setStep(0)}>
+                                Quay lại
+                            </Button>
+                            <Button type="primary" htmlType="submit" loading={busy} className={a.submit}>
+                                Gửi đăng ký
+                            </Button>
+                        </div>
+                    </Fragment>
+                )}
             </Form>
             <TermsModal open={termsOpen} onClose={() => setTermsOpen(false)} />
             <p className={a.switch}>

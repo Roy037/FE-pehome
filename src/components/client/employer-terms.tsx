@@ -72,9 +72,6 @@ const SECTIONS: { title: string; items: string[] }[] = [
 
 export const EmployerTermsContent = () => (
     <div className={s.terms}>
-        <p className={s.draft}>
-            Bản nháp cho đồ án, cần được người chịu trách nhiệm xem xét trước khi dùng cho nhà tuyển dụng thật.
-        </p>
         <p className={s.version}>Phiên bản {TERMS_VERSION_LABEL}</p>
         {SECTIONS.map(section => (
             <section key={section.title}>

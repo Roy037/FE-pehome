@@ -1689,7 +1689,8 @@
 }
 .newsIllustrationLeft {
     left: 0;
-    transform: translateY(calc(2.647% + 1px));
+    clip-path: inset(0 0 4% 0);
+    transform: translateY(calc(4% + 1px));
 }
 .newsIllustrationRight {
     right: 0;

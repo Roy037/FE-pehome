@@ -79,7 +79,7 @@ const ShareModal = ({ open, onClose, kind, id, title, company, facts = [], messa
 
     const zalo = async () => {
         if (mobile && canNativeShare) return nativeShare();
-        if (await copy(url)) message.success('Đã sao chép liên kết. Dán vào Zalo hoặc quét mã QR bên dưới.');
+        if (await copy(url)) message.success('Đã sao chép liên kết. Dán vào Zalo hoặc quét mã QR.');
         else message.error('Chưa thể sao chép. Hãy chọn và sao chép liên kết trong ô.');
     };
 
@@ -130,73 +130,83 @@ const ShareModal = ({ open, onClose, kind, id, title, company, facts = [], messa
     }
 
     return (
-        <Modal open={open} onCancel={onClose} footer={null} centered destroyOnClose width={420} title="Chia sẻ">
-            <div className={s.card}>
-                <CompanyLogo name={company?.name} logo={company?.logo} size={52} />
-                <div className={s.cardText}>
-                    <strong>{title}</strong>
-                    {kind === 'job' && company?.name && <span>{company.name}</span>}
-                    {facts.length > 0 && (
-                        <span className={s.facts}>
-                            {facts.map(fact => (
-                                <em key={fact}>{fact}</em>
-                            ))}
+        <Modal open={open} onCancel={onClose} footer={null} centered destroyOnClose width={800} title="Chia sẻ">
+            <div className={s.layout}>
+                <div className={s.main}>
+                    <div className={s.card}>
+                        <CompanyLogo name={company?.name} logo={company?.logo} size={52} />
+                        <div className={s.cardText}>
+                            <strong>{title}</strong>
+                            {kind === 'job' && company?.name && <span>{company.name}</span>}
+                            {facts.length > 0 && (
+                                <span className={s.facts}>
+                                    {facts.map(fact => (
+                                        <em key={fact}>{fact}</em>
+                                    ))}
+                                </span>
+                            )}
+                        </div>
+                    </div>
+                    <label className={s.messageLabel} htmlFor="share-message">
+                        Nội dung chia sẻ
+                    </label>
+                    <Input.TextArea
+                        id="share-message"
+                        value={text}
+                        onChange={event => setText(event.target.value)}
+                        autoSize={{ minRows: 3, maxRows: 6 }}
+                        maxLength={500}
+                    />
+                    <div className={s.messageTools}>
+                        <span>
+                            Facebook và LinkedIn lấy tiêu đề, ảnh từ liên kết nên không nhận sẵn nội dung. Dán vào khi
+                            đăng.
                         </span>
-                    )}
-                </div>
-            </div>
-            <label className={s.messageLabel} htmlFor="share-message">
-                Nội dung chia sẻ
-            </label>
-            <Input.TextArea
-                id="share-message"
-                value={text}
-                onChange={event => setText(event.target.value)}
-                autoSize={{ minRows: 3, maxRows: 6 }}
-                maxLength={500}
-            />
-            <div className={s.messageTools}>
-                <span>
-                    Facebook và LinkedIn lấy tiêu đề, ảnh từ liên kết nên không nhận sẵn nội dung. Dán vào khi đăng.
-                </span>
-                <button type="button" onClick={copyMessage}>
-                    Sao chép nội dung
-                </button>
-            </div>
-            <div className={s.grid}>
-                {channels.map(channel => {
-                    const content = (
-                        <>
-                            <span className={s.tile}>{channel.icon}</span>
-                            <span className={s.label}>{channel.label}</span>
-                        </>
-                    );
-                    return channel.href ? (
-                        <a
-                            key={channel.key}
-                            className={s.channel}
-                            href={channel.href}
-                            target={channel.href.startsWith('http') ? '_blank' : undefined}
-                            rel="noopener noreferrer"
-                        >
-                            {content}
-                        </a>
-                    ) : (
-                        <button key={channel.key} type="button" className={s.channel} onClick={channel.onClick}>
-                            {content}
+                        <button type="button" onClick={copyMessage}>
+                            Sao chép nội dung
                         </button>
-                    );
-                })}
-            </div>
-            <div className={s.linkRow}>
-                <Input readOnly value={url} onFocus={event => event.target.select()} aria-label="Liên kết chia sẻ" />
-                <Button type="primary" onClick={copyLink}>
-                    Sao chép
-                </Button>
-            </div>
-            <div className={s.qr}>
-                <QRCode value={url} size={144} type="svg" errorLevel="M" color="#1f1a16" />
-                <span>Quét bằng Zalo hoặc camera điện thoại</span>
+                    </div>
+                    <div className={s.grid}>
+                        {channels.map(channel => {
+                            const content = (
+                                <>
+                                    <span className={s.tile}>{channel.icon}</span>
+                                    <span className={s.label}>{channel.label}</span>
+                                </>
+                            );
+                            return channel.href ? (
+                                <a
+                                    key={channel.key}
+                                    className={s.channel}
+                                    href={channel.href}
+                                    target={channel.href.startsWith('http') ? '_blank' : undefined}
+                                    rel="noopener noreferrer"
+                                >
+                                    {content}
+                                </a>
+                            ) : (
+                                <button key={channel.key} type="button" className={s.channel} onClick={channel.onClick}>
+                                    {content}
+                                </button>
+                            );
+                        })}
+                    </div>
+                    <div className={s.linkRow}>
+                        <Input
+                            readOnly
+                            value={url}
+                            onFocus={event => event.target.select()}
+                            aria-label="Liên kết chia sẻ"
+                        />
+                        <Button type="primary" onClick={copyLink}>
+                            Sao chép
+                        </Button>
+                    </div>
+                </div>
+                <div className={s.qr}>
+                    <QRCode value={url} size={184} type="svg" errorLevel="M" color="#1f1a16" />
+                    <span>Quét bằng Zalo hoặc camera điện thoại</span>
+                </div>
             </div>
         </Modal>
     );

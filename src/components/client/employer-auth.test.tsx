@@ -1,12 +1,15 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { Provider } from 'react-redux';
 import { MemoryRouter } from 'react-router-dom';
 import { expect, it, vi } from 'vitest';
 import { callRegisterEmployer } from '@/config/api';
+import { store } from '@/redux/store';
 import { EmployerCard } from './employer-auth';
 
 vi.mock('@/config/api', async importOriginal => ({
     ...(await importOriginal<typeof import('@/config/api')>()),
     callRegisterEmployer: vi.fn().mockResolvedValue({ data: { id: 1 } }),
+    callFetchOAuthProviders: vi.fn().mockResolvedValue({ data: [{ code: 'GOOGLE', enabled: true }] }),
 }));
 
 const fill = (label: string, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
@@ -45,4 +48,21 @@ it('keeps a wrong tax code on step 1 and sends both steps together', async () =>
             }),
         ),
     );
+});
+
+it('offers social sign-in to employers and returns them to the management area', async () => {
+    const assign = vi.fn();
+    vi.stubGlobal('location', { ...window.location, assign });
+    render(
+        <Provider store={store}>
+            <MemoryRouter initialEntries={['/nha-tuyen-dung/dang-nhap']}>
+                <EmployerCard mode="login" onModeChange={() => undefined} />
+            </MemoryRouter>
+        </Provider>,
+    );
+    const google = screen.getByRole('button', { name: 'Tiếp tục với Google' });
+    await waitFor(() => expect(google).toHaveProperty('disabled', false));
+    fireEvent.click(google);
+    expect(assign).toHaveBeenCalledWith(expect.stringContaining('/oauth/google/authorize?next=%2Fadmin'));
+    vi.unstubAllGlobals();
 });

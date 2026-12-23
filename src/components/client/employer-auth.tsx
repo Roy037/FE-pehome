@@ -14,6 +14,7 @@ import { useAppSelector } from '@/redux/hooks';
 import { AssetImage, Brand } from './decor';
 import { TermsModal } from './employer-terms';
 import { Highlights, errorText, notifyOffline, useSignIn } from './auth';
+import SocialLogin, { useOAuthError } from './social-login';
 import a from '@/styles/auth.module.scss';
 
 export type EmployerCardMode = 'login' | 'register';
@@ -50,6 +51,7 @@ interface FormProps {
 }
 
 const LoginForm = ({ onSwitch, onCandidate, onSuccess, onForgot }: FormProps) => {
+    useOAuthError();
     const navigate = useNavigate();
     const signIn = useSignIn();
     const [busy, setBusy] = useState(false);
@@ -104,6 +106,7 @@ const LoginForm = ({ onSwitch, onCandidate, onSuccess, onForgot }: FormProps) =>
                     Đăng nhập
                 </Button>
             </Form>
+            <SocialLogin employer />
             <p className={a.switch}>
                 Công ty chưa có tài khoản?{' '}
                 <button type="button" onClick={onSwitch}>

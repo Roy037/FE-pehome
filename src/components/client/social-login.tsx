@@ -18,7 +18,8 @@ const ERRORS: Record<string, string> = {
     no_email: 'Tài khoản đó chưa chia sẻ email. Hãy cho phép truy cập email, hoặc đăng ký bằng email.',
     unverified_email: 'Email của tài khoản đó chưa được xác minh bởi nhà cung cấp.',
     locked: 'Tài khoản của bạn đã bị khóa. Vui lòng liên hệ quản trị viên.',
-    unsupported_account: 'Tài khoản nhà tuyển dụng và quản trị viên đăng nhập bằng email và mật khẩu.',
+    unsupported_account: 'Tài khoản quản trị viên đăng nhập bằng email và mật khẩu.',
+    not_employer: 'Email này chưa có tài khoản nhà tuyển dụng. Hãy đăng ký nhà tuyển dụng trước.',
     failed: 'Không thể đăng nhập lúc này. Vui lòng thử lại.',
 };
 
@@ -33,7 +34,7 @@ export const useOAuthError = () => {
     }, [search, pathname, navigate]);
 };
 
-const SocialLogin = () => {
+const SocialLogin = ({ employer = false }: { employer?: boolean }) => {
     const { pathname, search } = useLocation();
     const [enabled, setEnabled] = useState<Record<string, boolean>>({});
 
@@ -46,7 +47,8 @@ const SocialLogin = () => {
         })();
     }, []);
 
-    const next = ['/login', '/register'].includes(pathname) ? '/' : pathname + search;
+    const candidateNext = ['/login', '/register'].includes(pathname) ? '/' : pathname + search;
+    const next = employer ? '/admin' : candidateNext;
 
     return (
         <div className={a.social}>
